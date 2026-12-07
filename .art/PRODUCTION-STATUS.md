@@ -503,3 +503,8 @@ commit 그대로였다.
 
 - 파도 그림을 표시하던 전투 프리팹에 황토색 진동 고리와 돌 조각 발동 자세를 적용했다. 카드 그림의 재질을 살리고 유닛이 나타날 중앙에 여백을 뒀다.
 - `EarthCallAwaken01.png` · `EarthCallAwaken02.png` · `EarthCallAwaken03.png` · `EarthCallAwaken04.png` · `EarthCallAwaken05.png` · `EarthCallAwaken06.png` · `EarthCallAwaken07.png` · `EarthCallAwaken08.png`
+
+## 분화구 운반수 보행
+
+- 기존 분화구와 몸통의 실루엣을 유지하고, 발을 번갈아 딛는 `CraterCarrierWalk01–08.png`을 적용했다.
+- 접근 중에는 지면 이동 거리에 맞춰 보행한다. 설치, 발사, 회수 중에는 기존 단계별 자세를 표시한다.
