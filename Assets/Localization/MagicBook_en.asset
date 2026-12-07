@@ -87,7 +87,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000016
-    m_Localized: "Rains meteors at random spots around the target point for several seconds. Each meteor falls from the sky and hits only the first enemy it touches, on the ground or in the air, and a meteor that touches nothing is wasted."
+    m_Localized: Rains meteors in bursts across a wide circle around the target point.
+      Each meteor hits the first enemy it touches, and the area around the opposing
+      player is spared.
     m_Metadata:
       m_Items: []
   - m_Id: 1000017
@@ -184,7 +186,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000039
-    m_Localized: "Drops a leaf fairy that heals the first allied unit, building or base it touches and restarts the lifetime of allied buildings that expire. If it touches an enemy first, it damages and snares that enemy instead."
+    m_Localized: Drops a leaf fairy that repairs the first allied building it touches
+      and resets the building's lifetime if it expires over time.
     m_Metadata:
       m_Items: []
   - m_Id: 1000040
@@ -663,8 +666,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507584
-    m_Localized: Rains meteors at random nearby spots, hitting ground and flying
-      enemies.
+    m_Localized: Rains meteors across a wide circle. Each meteor hits the first enemy
+      it touches. The area around the opposing player is spared.
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507585
@@ -735,8 +738,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507600
-    m_Localized: Drops a fairy that heals the first ally it touches, or damages and
-      snares an enemy instead.
+    m_Localized: Repairs the first allied building the fairy touches and renews its
+      lifetime.
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507601
