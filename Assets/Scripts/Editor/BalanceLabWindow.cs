@@ -44,6 +44,8 @@ public sealed class BalanceLabWindow : EditorWindow {
         }
         using (new EditorGUI.DisabledScope(BalanceController.Active == null)) {
             if (GUILayout.Button("현재 전투 기록 저장")) BalanceController.Active.Export();
+        }
+        using (new EditorGUI.DisabledScope(BalanceController.Active?.CanReplay != true)) {
             if (GUILayout.Button("저장한 전투 재생")) {
                 string path = EditorUtility.OpenFilePanel("전투 기록 선택", "", "json");
                 if (!string.IsNullOrEmpty(path)) {

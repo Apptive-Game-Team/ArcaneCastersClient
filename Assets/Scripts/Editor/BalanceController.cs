@@ -36,7 +36,9 @@ namespace DevPlayground {
         private int cursor;
         private int patchIndex;
         private bool candidate;
+        private bool humanLeft;
         private bool restarting;
+        internal bool CanReplay => !closing && !restarting;
         private bool commandPending;
         private bool closing;
         private bool suppressDropdown;
@@ -63,7 +65,6 @@ namespace DevPlayground {
             SceneContext.User = left;
             SceneContext.MatchInfo = new MatchedInfoDto { sessionId = "balance-local", leftUser = left,
                 rightUser = new User(2, "Balance Right", "", -1) };
-            baseUrl = "http://127.0.0.1:" + BalanceLabWindow.Port;
             field = UnityEngine.Object.FindObjectOfType<FieldSelector>();
             camera = Camera.main;
             BalanceLabWindow.SetLabel(host.clearAllButton, "재시작 / 다시 연결");
@@ -76,9 +77,13 @@ namespace DevPlayground {
             world = new GameObject("Balance Presentation").AddComponent<PresentationWorld>();
             world.Camera = camera;
             host.sideDropdown.onValueChanged.AddListener(_ => { if (!suppressDropdown) Restart(); });
-            host.clearAllyButton.onClick.AddListener(() => { candidate = !candidate; Restart(); });
+            host.clearAllyButton.onClick.AddListener(() => {
+                if (restarting) return;
+                candidate = !candidate;
+                Restart();
+            });
             host.clearEnemyButton.onClick.AddListener(() => {
-                if (catalog == null || catalog.suite.patches.Length == 0) return;
+                if (restarting || catalog == null || catalog.suite.patches.Length == 0) return;
                 patchIndex = (patchIndex + 1) % catalog.suite.patches.Length;
                 candidate = true;
                 Restart();
@@ -113,16 +118,33 @@ namespace DevPlayground {
 
         private IEnumerator Begin() {
             restarting = true;
+            host.clearAllyButton.interactable = false;
+            host.clearEnemyButton.interactable = false;
+            host.sideDropdown.interactable = false;
+            try { yield return CreateBattle("http://127.0.0.1:" + BalanceLabWindow.Port); }
+            finally {
+                restarting = false;
+                host.clearAllyButton.interactable = true;
+                host.clearEnemyButton.interactable = true;
+                host.sideDropdown.interactable = replay == null;
+            }
+        }
+
+        private IEnumerator CreateBattle(string nextUrl) {
             int current = ++generation;
             commandPending = false;
             replay = null;
-            host.sideDropdown.interactable = true;
             state = null;
             selectedMagic = null;
             if (aim != null) aim.gameObject.SetActive(false);
             string old = battleId;
             battleId = null;
             if (old != null) yield return Request<JObject>("DELETE", "/battles/" + old, null, current, _ => {});
+            if (nextUrl != baseUrl) {
+                baseUrl = nextUrl;
+                catalog = null;
+                patchIndex = 0;
+            }
             world.Clear();
             foreach (Transform child in host.iconContent) UnityEngine.Object.Destroy(child.gameObject);
             if (catalog == null) {
@@ -138,17 +160,20 @@ namespace DevPlayground {
                     suppressDropdown = false;
                 });
             }
-            if (catalog == null || catalog.suite.scenarios.Length == 0) { restarting = false; yield break; }
+            if (catalog == null || catalog.suite.scenarios.Length == 0) yield break;
             Scenario scenario = catalog.suite.scenarios[host.sideDropdown.value];
             Dictionary<string, double> overrides;
             try { overrides = candidate ? BalanceLabWindow.Overrides : new Dictionary<string, double>(); }
-            catch (Exception e) { host.statusText.text = "수정값 JSON을 확인하세요: " + e.Message; restarting = false; yield break; }
+            catch (Exception e) { host.statusText.text = "수정값 JSON을 확인하세요: " + e.Message; yield break; }
+            humanLeft = !BalanceLabWindow.Automatic;
+            var patch = catalog.suite.patches[patchIndex];
+            string label = candidate ? patch.label : "기존값";
             var body = new { scenarioId = scenario.id,
-                patchId = candidate ? catalog.suite.patches[patchIndex].id : "baseline",
-                seed = BalanceLabWindow.Seed, humanLeft = !BalanceLabWindow.Automatic, overrides };
+                patchId = candidate ? patch.id : "baseline",
+                seed = BalanceLabWindow.Seed, humanLeft, overrides };
             var parameters = new Dictionary<string, float>(catalog.values.ToDictionary(p => p.Key, p => (float)p.Value));
             if (candidate) {
-                foreach (var value in catalog.suite.patches[patchIndex].overrides) parameters[value.Key] = (float)value.Value;
+                foreach (var value in patch.overrides) parameters[value.Key] = (float)value.Value;
                 foreach (var value in overrides) parameters[value.Key] = (float)value.Value;
             }
             world.SetParameters(parameters);
@@ -157,12 +182,11 @@ namespace DevPlayground {
                 cursor = 0;
                 Apply(value);
                 Populate(scenario.allowedMagics);
-                host.statusText.text = (candidate ? catalog.suite.patches[patchIndex].label : "기존값") +
+                host.statusText.text = label +
                     "\n시작을 누른 뒤 마법을 선택하고 전장을 클릭하세요.";
             });
             if (battleId == null) catalog = null;
             RefreshLabels();
-            restarting = false;
         }
 
         private void Populate(string[] magics) {
@@ -242,7 +266,7 @@ namespace DevPlayground {
 
         internal void ProcessPointer(Vector3 screen, bool pressed) {
             bool valid = !closing && !restarting && state != null && !state.paused && !state.finished &&
-                state.failure == null && !BalanceLabWindow.Automatic && selectedMagic != null && field != null && camera != null &&
+                state.failure == null && humanLeft && selectedMagic != null && field != null && camera != null &&
                 camera.pixelRect.Contains(screen) && !PointerInputUtility.IsPointerCapturedByUi &&
                 PointerInputUtility.FindUnderPointer<Graphic>(screen) == null;
             Vector3 point = default;
@@ -282,6 +306,7 @@ namespace DevPlayground {
         }
 
         internal void Replay(string json) {
+            if (!CanReplay) return;
             var envelope = JObject.Parse(json);
             var report = envelope["report"] ?? throw new InvalidOperationException("전투 기록의 report가 없습니다.");
             var frames = JsonCodec.Deserialize<Frame[]>(report["frames"].ToString());
