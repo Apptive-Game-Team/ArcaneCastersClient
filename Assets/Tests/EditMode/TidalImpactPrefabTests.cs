@@ -7,20 +7,17 @@ namespace WordOnline.Tests
 {
     public class TidalImpactPrefabTests
     {
-        [TestCase("TidalWarhead", "TidalWarheadFlight")]
-        [TestCase("GroundTidalWarhead", "GroundTidalWarheadFlight")]
-        public void FlightUsesTheServerImpact(string prefabName, string sequenceName)
+        [TestCase("TidalWarhead")]
+        [TestCase("GroundTidalWarhead")]
+        public void FlightUsesTheServerImpact(string prefabName)
         {
             var flight = Resources.Load<GameObject>($"Prefabs/{prefabName}");
             var components = flight.GetComponentsInChildren<MonoBehaviour>(true);
             Assert.IsFalse(components.Any(component => component.GetType().Name == "OnDestroySpawner"));
-            var animation = new SerializedObject(components.Single(component => component.GetType().Name == "SpriteFrameAnimator"));
-            Assert.That(animation.FindProperty("frameInterval").floatValue, Is.EqualTo(.11f));
-            Assert.IsTrue(animation.FindProperty("loop").boolValue);
-            var frames = animation.FindProperty("frames");
-            Assert.AreEqual(6, frames.arraySize);
-            for (int index = 0; index < frames.arraySize; index++)
-                Assert.AreEqual($"{sequenceName}{index + 1:00}", frames.GetArrayElementAtIndex(index).objectReferenceValue.name);
+            var renderer = flight.GetComponentInChildren<SpriteRenderer>(true);
+            var sprite = Resources.Load<Sprite>($"Game/sprites/{prefabName}");
+            Assert.That(sprite, Is.Not.Null);
+            Assert.AreSame(sprite, renderer.sprite);
         }
 
         [Test]
