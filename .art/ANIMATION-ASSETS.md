@@ -565,3 +565,7 @@ Unity 는 `alignment` 가 9 (Custom) 일 때만 `spritePivot` 을 쓰므로, 런
 ## 공용 물 투사체 비행
 
 `WaterShotFlight01–04`는 고정된 코끝과 이어지는 물결 꼬리를 가진 비행 자세다. 각 파일은 원본과 같은 192×61 RGBA, 100 PPU, 하단 중앙 피벗으로 등록한다. `Projectiles/WaterShot`은 투사체 수명에 맞춰 한 바퀴, 직접 시전의 `Prefabs/WaterShot`은 0.10초씩 반복한다.
+
+## 화염탄 비행
+
+`FireShotFlight01–04`는 고정된 코끝과 낮은 꼬리 안에서 주황색 열이 갑각의 뒤에서 앞으로 옮겨가는 자세다. 256×88 RGBA, 133.333333 PPU, 하단 중앙 피벗을 쓴다. 공용 `Projectiles/FireShot`은 비행 수명에 맞춰 한 번 재생한다. 직접 시전과 튜토리얼은 실제로 보이는 렌더러에서 0.10초씩 반복한다.
