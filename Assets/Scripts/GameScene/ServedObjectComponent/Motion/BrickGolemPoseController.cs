@@ -2,8 +2,10 @@ using UnityEngine;
 
 namespace GameScene.ServedObjectComponent.Motion
 {
-    public sealed class BrickGolemPoseController : ServedObjectBehaviour
+    public sealed class BrickGolemPoseController : ServedObjectBehaviour, IAttackPose
     {
+        public bool HasAttackPose => resolvedRenderer != null && (raisedArmSprite != null || sweepFrames is { Length: > 0 });
+
         [SerializeField] private SpriteRenderer targetRenderer;
         [SerializeField] private Sprite raisedArmSprite;
         [SerializeField] private Sprite[] sweepFrames;

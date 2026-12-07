@@ -4,8 +4,10 @@ using UnityEngine;
 namespace GameScene.ServedObjectComponent
 {
     /// <summary>Server statuses select the siege pose in matches, reconnects and previews.</summary>
-    public sealed class CraterCarrierPresenter : ServedObjectBehaviour
+    public sealed class CraterCarrierPresenter : ServedObjectBehaviour, IAttackPose
     {
+        public bool HasAttackPose => deployedSprite != null && (walkPose != null || targetRenderer != null);
+
         [SerializeField] private SpriteRenderer targetRenderer;
         [SerializeField] private Sprite carriedSprite;
         [SerializeField] private Sprite deployedSprite;
@@ -32,7 +34,7 @@ namespace GameScene.ServedObjectComponent
 
         private void ShowAttack()
         {
-            ShowStatus("Deployed");
+            if (isActiveAndEnabled) ShowStatus("Deployed");
         }
 
         private void ShowStatus(string status)

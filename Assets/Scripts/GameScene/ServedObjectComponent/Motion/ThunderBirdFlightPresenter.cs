@@ -2,8 +2,10 @@ using UnityEngine;
 
 namespace GameScene.ServedObjectComponent.Motion
 {
-    public sealed class ThunderBirdFlightPresenter : ServedObjectBehaviour
+    public sealed class ThunderBirdFlightPresenter : ServedObjectBehaviour, IAttackPose
     {
+        public bool HasAttackPose => bodyRenderer != null && strikeFrames is { Length: > 0 };
+
         [SerializeField] private SpriteRenderer targetRenderer;
         [SerializeField] private Sprite[] flapFrames;
         [SerializeField] private Sprite[] diveFrames;

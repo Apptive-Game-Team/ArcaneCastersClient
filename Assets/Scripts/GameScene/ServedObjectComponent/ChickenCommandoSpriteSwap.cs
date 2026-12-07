@@ -2,8 +2,10 @@ using UnityEngine;
 
 namespace GameScene.ServedObjectComponent
 {
-    public sealed class ChickenCommandoSpriteSwap : ServedObjectBehaviour
+    public sealed class ChickenCommandoSpriteSwap : ServedObjectBehaviour, IAttackPose
     {
+        public bool HasAttackPose => spriteRenderer != null && attackFrames is { Length: > 0 };
+
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private Sprite defaultSprite;
         [SerializeField] private Sprite[] descentFrames;

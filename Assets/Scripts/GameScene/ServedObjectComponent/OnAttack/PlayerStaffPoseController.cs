@@ -12,8 +12,10 @@ namespace GameScene.ServedObjectComponent.OnAttack
     /// 플레이어의 조준과 시전 자세를 관리한다. 시전 중 카드 선택 변화는 시전 뒤 복귀할 자세에 반영한다.
     /// 프레임이 있는 외형은 자세마다 원소 효과의 위치를 지팡이 끝에 맞춘다.
     /// </summary>
-    public sealed class PlayerStaffPoseController : ServedObjectBehaviour
+    public sealed class PlayerStaffPoseController : ServedObjectBehaviour, IAttackPose
     {
+        public bool HasAttackPose => resolvedRenderer != null && (appearanceMotion != null || staffThrustSprite != null);
+
         [Serializable]
         private struct StaffFrame
         {
