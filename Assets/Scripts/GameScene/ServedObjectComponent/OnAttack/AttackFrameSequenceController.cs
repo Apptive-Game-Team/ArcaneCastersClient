@@ -75,7 +75,7 @@ namespace GameScene.ServedObjectComponent.OnAttack
 
         private void Play(float interval)
         {
-            if (resolvedRenderer == null)
+            if (!isActiveAndEnabled || resolvedRenderer == null)
             {
                 return;
             }

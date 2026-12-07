@@ -34,7 +34,7 @@ namespace GameScene.ServedObjectComponent
 
         private void ShowAttack()
         {
-            ShowStatus("Deployed");
+            if (isActiveAndEnabled) ShowStatus("Deployed");
         }
 
         private void ShowStatus(string status)

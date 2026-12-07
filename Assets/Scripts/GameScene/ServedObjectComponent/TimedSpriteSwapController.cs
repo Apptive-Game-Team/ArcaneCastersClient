@@ -67,7 +67,7 @@ namespace GameScene.ServedObjectComponent
         /// <summary>Plays the swap. Safe to call again while a previous swap is still running.</summary>
         protected void Play()
         {
-            if (resolvedRenderer == null || swapSprite == null)
+            if (!isActiveAndEnabled || resolvedRenderer == null || swapSprite == null)
             {
                 return;
             }
