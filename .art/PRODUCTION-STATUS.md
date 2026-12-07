@@ -484,3 +484,8 @@ commit 그대로였다.
 ## 화염탄 비행 자세
 
 - 열이 갑각 사이를 따라 앞쪽으로 이어지는 비행 4장을 추가했다. 공용 발사와 직접 시전, 튜토리얼이 같은 네 장을 사용한다. 카드와 공유 기본 프리팹의 그림은 기존 파일을 쓴다.
+
+## 토네이도 회전 자세
+
+- 청록색 띠의 밝은 면이 둘레를 돌아가는 여덟 자세를 적용했다. 아래쪽 뾰족한 끝의 위치와 위쪽의 트인 고리를 맞췄다.
+- `TornadoStrikeSpin01.png` · `TornadoStrikeSpin02.png` · `TornadoStrikeSpin03.png` · `TornadoStrikeSpin04.png` · `TornadoStrikeSpin05.png` · `TornadoStrikeSpin06.png` · `TornadoStrikeSpin07.png` · `TornadoStrikeSpin08.png`
