@@ -918,16 +918,24 @@ namespace WordOnline.Tests
                 Vector3 stationary = boss.transform.position;
                 Quaternion upright = renderer.transform.localRotation;
                 Assert.That(renderer.sprite.name, Is.EqualTo("EvilEnt"));
+                boss.GetType().GetField("_swingOnAttack", Private).SetValue(boss, true);
+                var body = (Transform)boss.GetType().GetMethod("GetActualTransform").Invoke(boss, null);
+                Quaternion initialRotation = body.localRotation;
                 boss.GetType().GetMethod("PlayAttackPresentation").Invoke(boss, null);
                 Assert.That(renderer.sprite.name, Is.EqualTo("EvilEnt2"));
                 yield return new WaitForSeconds(.10f);
                 Assert.That(renderer.sprite.name, Is.EqualTo("EvilEntBrace02"));
+                Assert.That(Quaternion.Angle(body.localRotation, initialRotation), Is.LessThan(0.1f));
                 yield return new WaitForSeconds(.08f);
                 Assert.That(renderer.sprite.name, Is.EqualTo("EvilEntBrace03"));
                 yield return new WaitForSeconds(.10f);
                 Assert.That(renderer.sprite.name, Is.EqualTo("EvilEnt"));
                 Assert.That(renderer.transform.localRotation, Is.EqualTo(upright));
                 Assert.That(boss.transform.position, Is.EqualTo(stationary));
+                pose.enabled = false;
+                boss.GetType().GetMethod("PlayAttackPresentation").Invoke(boss, null);
+                yield return new WaitForSeconds(.10f);
+                Assert.That(Quaternion.Angle(body.localRotation, initialRotation), Is.GreaterThan(1f));
             }
             finally
             {

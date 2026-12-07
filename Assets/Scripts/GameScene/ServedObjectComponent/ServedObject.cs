@@ -90,6 +90,8 @@ namespace GameScene.ServedObjectComponent
 
         private PositionUpdater _positionUpdater;
 
+        private IAttackPose[] attackPoses;
+
         public event Action OnAttack;
         public event Action OnDamaged;
         public event Action<string> OnOtherStatus;
@@ -328,10 +330,22 @@ namespace GameScene.ServedObjectComponent
             _positionUpdater?.FaceTowards(targetPosition);
         }
 
+        private bool HasActiveAttackPose()
+        {
+            attackPoses ??= GetComponentsInChildren<IAttackPose>(true);
+            foreach (IAttackPose pose in attackPoses)
+            {
+                if (pose is MonoBehaviour behaviour && behaviour != null &&
+                    behaviour.isActiveAndEnabled && pose.HasAttackPose)
+                    return true;
+            }
+            return false;
+        }
+
         public void PlayAttackPresentation()
         {
             OnAttack?.Invoke();
-            if (_swingOnAttack)
+            if (_swingOnAttack && !HasActiveAttackPose())
             {
                 DOTweenAction.SwingMobAttack(GetActualTransform());
             }

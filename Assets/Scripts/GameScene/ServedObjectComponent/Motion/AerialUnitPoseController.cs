@@ -3,8 +3,10 @@ using UnityEngine;
 
 namespace GameScene.ServedObjectComponent.Motion
 {
-    public sealed class AerialUnitPoseController : ServedObjectBehaviour
+    public sealed class AerialUnitPoseController : ServedObjectBehaviour, IAttackPose
     {
+        public bool HasAttackPose => body != null && releaseFrames is { Length: > 0 };
+
         [SerializeField] private SpriteRenderer targetRenderer;
         [SerializeField] private Sprite[] hoverFrames = Array.Empty<Sprite>();
         [SerializeField] private Sprite[] releaseFrames = Array.Empty<Sprite>();

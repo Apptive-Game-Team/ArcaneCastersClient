@@ -3,8 +3,10 @@ using UnityEngine;
 namespace GameScene.ServedObjectComponent.Motion
 {
     /// <summary>실제 지면 이동량에 따라 걷고 공격 이벤트에서 타격 자세를 먼저 표시한다.</summary>
-    public sealed class GroundedUnitPoseController : ServedObjectBehaviour
+    public sealed class GroundedUnitPoseController : ServedObjectBehaviour, IAttackPose
     {
+        public bool HasAttackPose => CanPlayAttack(attackFrames) || CanPlayAttack(projectileAttackFrames);
+
         [SerializeField] private SpriteRenderer targetRenderer;
         [SerializeField] private Sprite[] walkFrames;
         [SerializeField] private Sprite[] attackFrames;

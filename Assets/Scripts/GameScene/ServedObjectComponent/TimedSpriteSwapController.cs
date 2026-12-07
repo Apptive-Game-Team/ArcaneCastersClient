@@ -25,6 +25,8 @@ namespace GameScene.ServedObjectComponent
         private Sprite idleSprite;
         private Sequence sequence;
 
+        protected bool HasSwapSprite => resolvedRenderer != null && swapSprite != null;
+
         protected override void OnBound()
         {
             if (swapSprite == null)
