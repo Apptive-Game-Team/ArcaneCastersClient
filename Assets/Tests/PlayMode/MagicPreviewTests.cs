@@ -4535,7 +4535,7 @@ namespace WordOnline.Tests
             }
         }
 
-        }
+
 
         [UnityTest]
         public IEnumerator EarthCallAwakensTheRecordedSmallRemnant() =>
@@ -4746,6 +4746,8 @@ namespace WordOnline.Tests
             {
                 Time.captureFramerate = prior;
             }
+        }
+
         private IEnumerator CheckRecordedProjectileFlight(string projectileName, string sourceSprite, string magic,
             string scenarioId, float launch, float duration)
         {
