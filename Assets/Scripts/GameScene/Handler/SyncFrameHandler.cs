@@ -84,19 +84,14 @@ namespace GameScene.Handler
                 WDebug.Log("[SyncFrameHandler] 카드 추가 중 오류 발생");
             }
  
-            if (syncFrameInfo.projectileDtos != null)
-            {
-                foreach (var projectile in syncFrameInfo.projectileDtos)
-                {
-                    ProjectileSpawner.Instance.Spawn(projectile);
-                }
-            }
+            var snapshotObjects = syncFrameInfo.snapshotResponseDto.objects ?? Array.Empty<SnapshotObjectDto>();
+            var deferred = ProjectileSpawner.SpawnBeforeSnapshotUpdates(syncFrameInfo.projectileDtos, snapshotObjects);
 
             // 동기화가 사라진 오브젝트를 지우기 전에 이벤트를 먼저 처리한다.
             gameEventHandler.Handler(syncFrameInfo.events);
-
-            // 동기화
-            ObjectSyncer.Instance.Sync(syncFrameInfo.snapshotResponseDto.objects ?? Array.Empty<SnapshotObjectDto>());
+            ObjectSyncer.Instance.Sync(snapshotObjects, deferred);
+            // 이번 스냅샷에서 생성된 시전자와 소환체도 조회한다.
+            gameEventHandler.PlayAuthoredAttacks(syncFrameInfo.events);
             
             TimerController.Instance.UpdateTimer(syncFrameInfo.remainingTime);
         }

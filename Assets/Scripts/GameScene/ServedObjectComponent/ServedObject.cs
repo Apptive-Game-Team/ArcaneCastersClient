@@ -18,6 +18,7 @@ namespace GameScene.ServedObjectComponent
 
         [SerializeField] private SpriteRenderer _spriteRenderer;
         [SerializeField] private Transform _actualTransform = null;
+        [SerializeField] private bool _keepUprightOnSpawn;
         /// <summary>
         /// Where aura and status effects are parented. Leave empty and they sit on the
         /// object itself, which is what every mob wants. The player points it at the staff
@@ -47,6 +48,7 @@ namespace GameScene.ServedObjectComponent
         [SerializeField] private float _effectScaleMax = 1.8f;
         public int id;
         internal string PrefabType { get; set; }
+        internal bool KeepUprightOnSpawn => _keepUprightOnSpawn;
         internal bool IsDespawning { get; private set; }
         private PresentationWorld _presentationWorld;
         public PresentationWorld PresentationWorld
@@ -88,11 +90,14 @@ namespace GameScene.ServedObjectComponent
 
         private PositionUpdater _positionUpdater;
 
+        private IAttackPose[] attackPoses;
+
         public event Action OnAttack;
         public event Action OnDamaged;
         public event Action<string> OnOtherStatus;
         public event Action OnDestroyed;
         public event Action OnMoved;
+        internal event Action<Vector3> OnServerPositionUpdated;
         public event Action<Gauge> OnGaugeChanged;
 
         /// <summary>
@@ -193,6 +198,10 @@ namespace GameScene.ServedObjectComponent
             HandleGaugeUpdate(updatedObjectDto.gauges);
 
             HandleStatus(updatedObjectDto.status);
+            if (!IsDespawning)
+            {
+                OnServerPositionUpdated?.Invoke(updatedObjectDto.position);
+            }
             EnsureEffectRenderer();
             _effectRenderer.SetEffects(updatedObjectDto.effects);
         }
@@ -321,10 +330,22 @@ namespace GameScene.ServedObjectComponent
             _positionUpdater?.FaceTowards(targetPosition);
         }
 
+        private bool HasActiveAttackPose()
+        {
+            attackPoses ??= GetComponentsInChildren<IAttackPose>(true);
+            foreach (IAttackPose pose in attackPoses)
+            {
+                if (pose is MonoBehaviour behaviour && behaviour != null &&
+                    behaviour.isActiveAndEnabled && pose.HasAttackPose)
+                    return true;
+            }
+            return false;
+        }
+
         public void PlayAttackPresentation()
         {
             OnAttack?.Invoke();
-            if (_swingOnAttack)
+            if (_swingOnAttack && !HasActiveAttackPose())
             {
                 DOTweenAction.SwingMobAttack(GetActualTransform());
             }

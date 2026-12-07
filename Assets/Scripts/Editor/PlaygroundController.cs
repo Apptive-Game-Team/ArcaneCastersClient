@@ -175,9 +175,9 @@ namespace DevPlayground {
                     if (sync.snapshotResponseDto.frame <= frame) return;
                     frame = sync.snapshotResponseDto.frame;
                     events.Handler(sync.events);
-                    if (sync.projectileDtos != null)
-                        foreach (var projectile in sync.projectileDtos) ProjectileSpawner.Instance.Spawn(projectile);
-                    ObjectSyncer.Instance.Sync(sync.snapshotResponseDto.objects ?? Array.Empty<SnapshotObjectDto>());
+                    var snapshotObjects = sync.snapshotResponseDto.objects ?? Array.Empty<SnapshotObjectDto>();
+                    var deferred = ProjectileSpawner.SpawnBeforeSnapshotUpdates(sync.projectileDtos, snapshotObjects);
+                    ObjectSyncer.Instance.Sync(snapshotObjects, deferred);
                 }
             } catch (Exception e) {
                 statusText.text = "Frame error: " + e.Message;

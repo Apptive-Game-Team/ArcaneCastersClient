@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using Data;
 using GameScene.Dto;
+using GameScene.Dto.Projectile;
 using Global;
 
 namespace GameScene.Object
@@ -9,7 +11,7 @@ namespace GameScene.Object
     {
         private bool hasCompletedInitialSync;
 
-        public void Sync(SnapshotObjectDto[] snapshotObjects)
+        public void Sync(SnapshotObjectDto[] snapshotObjects, List<ProjectileDto> deferredProjectiles = null)
         {
             if (snapshotObjects == null)
             {
@@ -37,6 +39,14 @@ namespace GameScene.Object
                 }
             }
 
+            // 같은 틱에 사라지는 발사원과 표적을 참조할 수 있도록 삭제 전에 발사한다.
+            if (deferredProjectiles != null)
+            {
+                var serpentAttacks = snapshotObjects
+                    .Where(obj => obj.prefab == "SeaSerpent" && obj.status == "Attack")
+                    .Select(obj => new UpdatedObjectDto(obj));
+                ProjectileSpawner.SpawnDeferred(deferredProjectiles, updates: serpentAttacks, snapshotObjects: snapshotObjects);
+            }
             RemoveObjects(snapshotObjects);
             hasCompletedInitialSync = true;
         }

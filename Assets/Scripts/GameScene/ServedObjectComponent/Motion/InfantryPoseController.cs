@@ -3,8 +3,10 @@ using UnityEngine;
 namespace GameScene.ServedObjectComponent.Motion
 {
     /// <summary>걷기와 공격이 같은 renderer를 덮어쓰지 않도록 비전 보병의 자세를 한 곳에서 선택한다.</summary>
-    public sealed class InfantryPoseController : ServedObjectBehaviour
+    public sealed class InfantryPoseController : ServedObjectBehaviour, IAttackPose
     {
+        public bool HasAttackPose => resolvedRenderer != null && attackSprite != null;
+
         [SerializeField] private SpriteRenderer targetRenderer;
         [SerializeField] private Sprite idleSprite;
         [SerializeField] private Sprite walkLeftSprite;

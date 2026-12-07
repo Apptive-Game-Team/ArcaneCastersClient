@@ -15,8 +15,10 @@ namespace GameScene.ServedObjectComponent.OnAttack
     /// Leave <see cref="frames"/> empty on prefabs that have no sequence — the component then
     /// costs one length check at bind time and never subscribes.
     /// </summary>
-    public sealed class AttackFrameSequenceController : ServedObjectBehaviour
+    public sealed class AttackFrameSequenceController : ServedObjectBehaviour, IAttackPose
     {
+        public bool HasAttackPose => resolvedRenderer != null && frames is { Length: > 0 } && frameInterval > 0f;
+
         [SerializeField] private SpriteRenderer targetRenderer;
         [SerializeField] private Sprite[] frames;
         [SerializeField] private float frameInterval = 0.05f;
@@ -58,9 +60,22 @@ namespace GameScene.ServedObjectComponent.OnAttack
         }
 
         /// <summary>Plays the sequence. Safe to call again while a previous one still runs.</summary>
-        private void Play()
+        private void Play() => Play(frameInterval);
+
+        internal void PlayForDuration(float duration)
         {
-            if (resolvedRenderer == null)
+            if (!isActiveAndEnabled || resolvedRenderer == null || !(duration > 0f) || float.IsInfinity(duration))
+            {
+                return;
+            }
+
+            Play(duration / frames.Length);
+            ApplyFrame(frames[0]);
+        }
+
+        private void Play(float interval)
+        {
+            if (!isActiveAndEnabled || resolvedRenderer == null)
             {
                 return;
             }
@@ -73,7 +88,7 @@ namespace GameScene.ServedObjectComponent.OnAttack
             foreach (Sprite frame in frames)
             {
                 playing.AppendCallback(() => ApplyFrame(frame));
-                playing.AppendInterval(frameInterval);
+                playing.AppendInterval(interval);
             }
 
             playing
