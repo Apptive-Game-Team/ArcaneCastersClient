@@ -40,14 +40,21 @@ namespace WordOnline.Tests
             Assert.IsTrue(components.All(component => component != null));
             Assert.IsTrue(components.Any(component => component.GetType().Name == "ServedObject"));
             Assert.IsTrue(components.Any(component => component.GetType().Name == "ServedObjectGaugeBar"));
-            Component swap = components.Single(component => component.GetType().Name == "AttackSpriteSwapController");
+            Assert.IsFalse(components.Any(component => component.GetType().Name == "AttackSpriteSwapController"));
+            Assert.IsFalse(components.Any(component => component.GetType().Name == "HoppingMotionController"));
+            Component pose = components.Single(component => component.GetType().Name == "GroundedUnitPoseController");
             Sprite idle = Resources.Load<Sprite>("Game/sprites/ElectricSpearman");
             Sprite attack = Resources.Load<Sprite>("Game/sprites/ElectricSpearmanAttacking");
             Assert.IsNotNull(idle);
             Assert.IsNotNull(attack);
-            Assert.IsTrue(prefab.GetComponentsInChildren<SpriteRenderer>(true)
-                .Any(renderer => renderer.sprite == idle));
-            Assert.AreEqual(attack, new SerializedObject(swap).FindProperty("swapSprite").objectReferenceValue);
+            SpriteRenderer body = prefab.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(renderer => renderer.sprite == idle);
+            var serializedPose = new SerializedObject(pose);
+            Assert.AreEqual(body, serializedPose.FindProperty("targetRenderer").objectReferenceValue);
+            SerializedProperty attackFrames = serializedPose.FindProperty("attackFrames");
+            Assert.AreEqual(4, attackFrames.arraySize);
+            Assert.AreEqual(attack, attackFrames.GetArrayElementAtIndex(0).objectReferenceValue);
+            Assert.IsFalse(serializedPose.FindProperty("attackOnHit").boolValue);
             Assert.AreEqual(idle.rect.size, attack.rect.size);
             Assert.AreEqual(idle.pixelsPerUnit, attack.pixelsPerUnit);
             Assert.AreEqual(idle.pivot, attack.pivot);
@@ -65,8 +72,12 @@ namespace WordOnline.Tests
             Assert.That(body.transform.localScale.y, Is.EqualTo(0.6f).Within(0.001f));
             Assert.That(body.GetComponent<BoxCollider2D>().size.x * body.transform.localScale.x,
                 Is.EqualTo(0.8f).Within(0.001f));
-            Assert.IsTrue(prefab.GetComponentsInChildren<Component>(true)
-                .Any(component => component != null && component.GetType().Name == "AttackSpriteSwapController"));
+            Component[] components = prefab.GetComponentsInChildren<Component>(true);
+            Component poses = components.Single(component => component != null &&
+                component.GetType().Name == "GroundedUnitPoseController");
+            Assert.AreEqual(body, new SerializedObject(poses).FindProperty("targetRenderer").objectReferenceValue);
+            Assert.IsFalse(components.Any(component => component != null &&
+                component.GetType().Name == "AttackSpriteSwapController"));
         }
     }
 }

@@ -5,8 +5,10 @@ namespace GameScene.ServedObjectComponent.OnAttack
     /// attack presenters: assign the attack sprite on the prefab and the creature animates, with no
     /// object-type string anywhere in code.
     /// </summary>
-    public sealed class AttackSpriteSwapController : TimedSpriteSwapController
+    public sealed class AttackSpriteSwapController : TimedSpriteSwapController, IAttackPose
     {
+        public bool HasAttackPose => HasSwapSprite;
+
         protected override void Subscribe(ServedObject owner)
         {
             owner.OnAttack += Play;

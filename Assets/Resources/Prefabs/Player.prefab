@@ -259,6 +259,204 @@ MonoBehaviour:
   - LightningIdleAura
   - NatureIdleAura
   - RockIdleAura
+  staffAura: {fileID: 5546332115853614978}
+  appearanceMotions:
+  - appearanceId: default
+    aimFrames:
+    - sprite: {fileID: 21300000, guid: efe478f9bd7e4480842d50fa99d8d246, type: 3}
+      tip: {x: -0.359, y: 1.293}
+    - sprite: {fileID: 21300000, guid: 96f519b2095b48ccbedee1dc0cf90a29, type: 3}
+      tip: {x: -0.461, y: 1.528}
+    - sprite: {fileID: 21300000, guid: d409873fd49b4f6bbad362bf719126b3, type: 3}
+      tip: {x: -0.481, y: 1.717}
+    - sprite: {fileID: 21300000, guid: 1ad27bf8bddf40f48bb48ccf93d07305, type: 3}
+      tip: {x: -0.396, y: 1.991}
+    castFrames:
+    - sprite: {fileID: 21300000, guid: 5c77dcebd75b43a9a62a734c339efd09, type: 3}
+      tip: {x: 0.892, y: 0.915}
+    - sprite: {fileID: 21300000, guid: 7f4fc485ae5844a9853f3f49f13cbe0d, type: 3}
+      tip: {x: 0.714, y: 1.044}
+    - sprite: {fileID: 21300000, guid: c451c1c53bac48e38569b4bdcbfc46cb, type: 3}
+      tip: {x: 0.534, y: 1.240}
+    castCueFractions:
+    - 0.4
+    - 0.6666667
+  - appearanceId: corrupted_finn
+    aimFrames:
+    - sprite: {fileID: 21300000, guid: 69eca50ed5434f6dbfed1118a0b6a5df, type: 3}
+      tip: {x: -0.426, y: 1.281}
+    - sprite: {fileID: 21300000, guid: f070b54a3edc404caceaa26f89258bfd, type: 3}
+      tip: {x: -0.413, y: 1.435}
+    - sprite: {fileID: 21300000, guid: d7f86a28b699424c9153262ac25def5a, type: 3}
+      tip: {x: -0.411, y: 1.634}
+    - sprite: {fileID: 21300000, guid: a40ac826b6804bdeb745184836e07ef6, type: 3}
+      tip: {x: -0.364, y: 1.705}
+    castFrames:
+    - sprite: {fileID: 21300000, guid: b7fddfa40d6d4bb1adc7ec2e576340ab, type: 3}
+      tip: {x: 1.037, y: 1.194}
+    - sprite: {fileID: 21300000, guid: a1855b521f0e458d83aca4f36c4167f1, type: 3}
+      tip: {x: 0.708, y: 1.181}
+    - sprite: {fileID: 21300000, guid: 475d2bb841854dd1a30754a1b0adb1b1, type: 3}
+      tip: {x: 0.495, y: 1.286}
+    - sprite: {fileID: 21300000, guid: 91b593c530e743188a570706d62f9278, type: 3}
+      tip: {x: -0.144, y: 1.271}
+    castCueFractions:
+    - 0.4
+    - 0.6
+    - 0.8
+  - appearanceId: blaze
+    aimFrames:
+    - sprite: {fileID: 21300000, guid: 5893c166384b41fa80cb3edddac0f8c5, type: 3}
+      tip: {x: -0.456, y: 1.343}
+    - sprite: {fileID: 21300000, guid: b783cbc23f2b4a139b2fae916923df02, type: 3}
+      tip: {x: -0.447, y: 1.391}
+    - sprite: {fileID: 21300000, guid: b93d86ea42714606b1a00f89316bdfcc, type: 3}
+      tip: {x: -0.473, y: 1.457}
+    - sprite: {fileID: 21300000, guid: 2f9c6a6edbe040c48d9e48740e8d1e13, type: 3}
+      tip: {x: -0.5, y: 1.519}
+    castFrames:
+    - sprite: {fileID: 21300000, guid: bdd86c1b370e4b418bd5cef9df5651d9, type: 3}
+      tip: {x: 0.769, y: 0.924}
+    - sprite: {fileID: 21300000, guid: 9ff62ee016f042c58286a61268980905, type: 3}
+      tip: {x: 0.551, y: 1.031}
+    - sprite: {fileID: 21300000, guid: a9561d92ca56495d9ed9f8124d1e5370, type: 3}
+      tip: {x: 0.503, y: 1.322}
+    - sprite: {fileID: 21300000, guid: 14e693c8c897465d90060983392be333, type: 3}
+      tip: {x: -0.136, y: 1.235}
+    castCueFractions:
+    - 0.4
+    - 0.6
+    - 0.8
+  - appearanceId: golem
+    aimFrames:
+    - sprite: {fileID: 21300000, guid: 0abd1dda52f446749c6c1dfca37a4cf3, type: 3}
+      tip: {x: -0.468, y: 1.357}
+    - sprite: {fileID: 21300000, guid: 9dc2580dfab14ee38a3b115283252ed4, type: 3}
+      tip: {x: -0.491, y: 1.414}
+    - sprite: {fileID: 21300000, guid: 2e2d39c1ee7b4274881d8550af921134, type: 3}
+      tip: {x: -0.512, y: 1.577}
+    - sprite: {fileID: 21300000, guid: 8e5f95ce6cb244a8a54a4f7cea8504f3, type: 3}
+      tip: {x: -0.551, y: 1.689}
+    castFrames:
+    - sprite: {fileID: 21300000, guid: f0e4411d10044f3c9f8a70513b104be3, type: 3}
+      tip: {x: 0.654, y: 0.868}
+    - sprite: {fileID: 21300000, guid: 3125796512844e6487946b098b5348eb, type: 3}
+      tip: {x: 0.547, y: 0.778}
+    - sprite: {fileID: 21300000, guid: 562af2d69b544874a2e5d4cca9e005c6, type: 3}
+      tip: {x: 0.493, y: 1.356}
+    - sprite: {fileID: 21300000, guid: 9fcabc0773dc4314b6431a5ae6d86d38, type: 3}
+      tip: {x: 0.041, y: 1.73}
+    - sprite: {fileID: 21300000, guid: b2b78a4a4a0d4109bdc8a204e597c00c, type: 3}
+      tip: {x: -0.355, y: 1.422}
+    castCueFractions:
+    - 0.4
+    - 0.56666666
+    - 0.73333335
+    - 0.8666667
+  - appearanceId: grass
+    aimFrames:
+    - sprite: {fileID: 21300000, guid: 772b787c4af542588727149d9dd0dead, type: 3}
+      tip: {x: -0.422, y: 1.309}
+    - sprite: {fileID: 21300000, guid: 071130d640654602ade34b17e6b31182, type: 3}
+      tip: {x: -0.434, y: 1.467}
+    - sprite: {fileID: 21300000, guid: fc24c07d7cb64118b0c8198c477aa631, type: 3}
+      tip: {x: -0.445, y: 1.53}
+    - sprite: {fileID: 21300000, guid: 55e5c67a76344e1493cdb45aeeeb8809, type: 3}
+      tip: {x: -0.454, y: 1.618}
+    castFrames:
+    - sprite: {fileID: 21300000, guid: 0305ebe4f2b44c829afa373607e40957, type: 3}
+      tip: {x: 0.687, y: 0.944}
+    - sprite: {fileID: 21300000, guid: 1d16b99ae59a4e62b76b9c61cc2462d4, type: 3}
+      tip: {x: 0.435, y: 0.883}
+    - sprite: {fileID: 21300000, guid: 647095db7bcb4365be1fe6dc1d02aa1f, type: 3}
+      tip: {x: 0.498, y: 1.183}
+    - sprite: {fileID: 21300000, guid: 4846811059d04ccb989aab00376e8880, type: 3}
+      tip: {x: -0.062, y: 1.617}
+    - sprite: {fileID: 21300000, guid: 78b9dba7b577426b944849c7b9d58a49, type: 3}
+      tip: {x: -0.296, y: 1.295}
+    castCueFractions:
+    - 0.4
+    - 0.56666666
+    - 0.73333335
+    - 0.8666667
+  - appearanceId: storm
+    aimFrames:
+    - sprite: {fileID: 21300000, guid: 7ca590ea0dff471cada0acee236b4989, type: 3}
+      tip: {x: -0.486, y: 1.466}
+    - sprite: {fileID: 21300000, guid: d1e2d216ff18475ea06f10f0d486e6af, type: 3}
+      tip: {x: -0.494, y: 1.441}
+    - sprite: {fileID: 21300000, guid: b98a09d4a1f44ed7b8ea4a78625f1fb3, type: 3}
+      tip: {x: -0.496, y: 1.456}
+    - sprite: {fileID: 21300000, guid: 39972f02b4b74c32b1b9f5388d54e9d2, type: 3}
+      tip: {x: -0.472, y: 1.541}
+    castFrames:
+    - sprite: {fileID: 21300000, guid: a049462113cb45e29d2ef14b63faa61a, type: 3}
+      tip: {x: 0.781, y: 0.892}
+    - sprite: {fileID: 21300000, guid: 65bab82bbe1345d696ddb70e217afbf0, type: 3}
+      tip: {x: 0.537, y: 0.884}
+    - sprite: {fileID: 21300000, guid: 64c6d7d4869743cfa4c59c4a143b7090, type: 3}
+      tip: {x: 0.486, y: 1.151}
+    - sprite: {fileID: 21300000, guid: 5451a3c6a3bb45fea970d938c7543b32, type: 3}
+      tip: {x: 0.226, y: 1.542}
+    - sprite: {fileID: 21300000, guid: 36e6b3385ee04a88a0a5ed58eb1d6aab, type: 3}
+      tip: {x: -0.338, y: 1.374}
+    castCueFractions:
+    - 0.4
+    - 0.56666666
+    - 0.73333335
+    - 0.8666667
+  - appearanceId: summoner
+    aimFrames:
+    - sprite: {fileID: 21300000, guid: eb0a9054f91e4cb3bc6080d4120aa1e8, type: 3}
+      tip: {x: -0.428, y: 1.33}
+    - sprite: {fileID: 21300000, guid: 099d8f7db0cd4d2c958c3c2049aa5613, type: 3}
+      tip: {x: -0.461, y: 1.384}
+    - sprite: {fileID: 21300000, guid: e04ffa753d0c47989e59f3315d166ee3, type: 3}
+      tip: {x: -0.464, y: 1.45}
+    - sprite: {fileID: 21300000, guid: 3e70c4048a33463d886230ef1923f439, type: 3}
+      tip: {x: -0.481, y: 1.518}
+    castFrames:
+    - sprite: {fileID: 21300000, guid: 4d32edbded414a398f598b8d21c6620b, type: 3}
+      tip: {x: 0.657, y: 0.924}
+    - sprite: {fileID: 21300000, guid: d897a6ab2d734a5fbfd0e3ae0a8b84af, type: 3}
+      tip: {x: 0.435, y: 0.875}
+    - sprite: {fileID: 21300000, guid: 3540b517887f4718a303c777e4d41d1d, type: 3}
+      tip: {x: 0.481, y: 1.177}
+    - sprite: {fileID: 21300000, guid: 8a7be11bd4a2433a9a353d01d7b0c01e, type: 3}
+      tip: {x: 0.035, y: 1.773}
+    - sprite: {fileID: 21300000, guid: e1fcc0b40b2147cca25f433e8ed7c966, type: 3}
+      tip: {x: -0.427, y: 1.333}
+    castCueFractions:
+    - 0.4
+    - 0.56666666
+    - 0.73333335
+    - 0.8666667
+  - appearanceId: tide
+    aimFrames:
+    - sprite: {fileID: 21300000, guid: 08a49bf505ee4722bf8e424b04214e15, type: 3}
+      tip: {x: -0.47, y: 1.465}
+    - sprite: {fileID: 21300000, guid: 78becf81ce2148d7903e4def7e58ab82, type: 3}
+      tip: {x: -0.47, y: 1.434}
+    - sprite: {fileID: 21300000, guid: 73838f6bb86c401ba2b04a2180a56fc9, type: 3}
+      tip: {x: -0.483, y: 1.434}
+    - sprite: {fileID: 21300000, guid: 207139e3a2b3459b889573f5ae1456b8, type: 3}
+      tip: {x: -0.516, y: 1.565}
+    castFrames:
+    - sprite: {fileID: 21300000, guid: 8d3d8651e2ba402fb97f17ec70bd9a9a, type: 3}
+      tip: {x: 0.686, y: 0.887}
+    - sprite: {fileID: 21300000, guid: a944f7ca0b4a483c83c9f3a768cb5e2e, type: 3}
+      tip: {x: 0.615, y: 0.861}
+    - sprite: {fileID: 21300000, guid: 2ad970303c6a4e66ad135013afd968ba, type: 3}
+      tip: {x: 0.538, y: 1.22}
+    - sprite: {fileID: 21300000, guid: 34bfe65b7ade48db9492c59f952aa8fb, type: 3}
+      tip: {x: 0.252, y: 1.822}
+    - sprite: {fileID: 21300000, guid: c4def28d51aa49eba692df21ae97b4db, type: 3}
+      tip: {x: -0.448, y: 1.594}
+    castCueFractions:
+    - 0.4
+    - 0.56666666
+    - 0.73333335
+    - 0.8666667
 --- !u!114 &5546332115853614978
 MonoBehaviour:
   m_ObjectHideFlags: 0

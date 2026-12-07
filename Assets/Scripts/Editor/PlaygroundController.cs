@@ -25,7 +25,10 @@ namespace DevPlayground {
     [UnityEditor.InitializeOnLoad]
     public static class PlaygroundEditorBridge {
         static PlaygroundEditorBridge() {
-            PlaygroundHost.Configure = host => new PlaygroundController(host).Bind();
+            PlaygroundHost.Configure = host => {
+                if (host.balanceMode) new BalanceController(host).Bind();
+                else new PlaygroundController(host).Bind();
+            };
         }
     }
 
@@ -172,9 +175,9 @@ namespace DevPlayground {
                     if (sync.snapshotResponseDto.frame <= frame) return;
                     frame = sync.snapshotResponseDto.frame;
                     events.Handler(sync.events);
-                    if (sync.projectileDtos != null)
-                        foreach (var projectile in sync.projectileDtos) ProjectileSpawner.Instance.Spawn(projectile);
-                    ObjectSyncer.Instance.Sync(sync.snapshotResponseDto.objects ?? Array.Empty<SnapshotObjectDto>());
+                    var snapshotObjects = sync.snapshotResponseDto.objects ?? Array.Empty<SnapshotObjectDto>();
+                    var deferred = ProjectileSpawner.SpawnBeforeSnapshotUpdates(sync.projectileDtos, snapshotObjects);
+                    ObjectSyncer.Instance.Sync(snapshotObjects, deferred);
                 }
             } catch (Exception e) {
                 statusText.text = "Frame error: " + e.Message;
