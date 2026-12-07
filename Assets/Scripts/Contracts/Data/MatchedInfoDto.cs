@@ -13,6 +13,14 @@ namespace Data
         public User leftUser;
         public User rightUser;
         public string sessionId;
+        public int startProtocolVersion;
+
+        [JsonIgnore]
+        public bool IsPracticeMatch { get; set; }
+
+        [JsonIgnore] public bool LocalSupportsCardHoverPause { get; set; }
+        [JsonIgnore]
+        public bool SupportsCardHoverPause => IsPracticeMatch && (!IsLocal || LocalSupportsCardHoverPause);
 
         /// <summary>
         /// Map kind the game server picked, as the server spells it (<c>GRASSLAND</c>, <c>RIVER</c>,

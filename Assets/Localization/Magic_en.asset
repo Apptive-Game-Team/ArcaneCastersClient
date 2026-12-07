@@ -367,7 +367,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 78335300000000000
-    m_Localized: Vine World
+    m_Localized: "Vine Festival"
     m_Metadata:
       m_Items: []
   - m_Id: 78335400000000000
@@ -456,6 +456,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 78337500000000000
     m_Localized: "Stone Gargoyle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78337600000000000
+    m_Localized: "Electric Spearman"
     m_Metadata:
       m_Items: []
   references:

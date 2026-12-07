@@ -442,6 +442,14 @@ resampled to 64 pixels per unit, one background texture covering 20 units) befor
 accepting. The `.meta` files set sprite single, 256 pixels per unit, `maxTextureSize`
 4096 (the 2560 pixel height must not shrink), no mipmaps.
 
+## Screen Space Overlay 전환 시 UI의 Z 좌표 확인
+
+Canvas를 Screen Space Camera에서 Screen Space Overlay로 바꿀 때는 자식
+RectTransform의 `m_LocalPosition.z`와 프리팹 override를 확인한다. 마법서의
+제목, 탭, 상세 텍스트에는 이전 Canvas에서 쓰던 약 -10000의 Z 좌표가 남아
+배경과 버튼이 표시되는 동안에도 글씨가 보이지 않았다. 화면과 같은 평면에
+그릴 UI는 Z를 0으로 맞추고 Play Mode에서 글씨가 표시되는지 확인한다.
+
 ## Changing a CanvasScaler reference resolution
 
 Issue #269: `LobbyScene.unity` had a canvas at 800x450 while every other canvas is
@@ -539,6 +547,14 @@ new code side by side on real sprites from `Assets/Resources/Game/sprites` at ab
 screen pixels tall, enlarged 4x with nearest neighbour. #352 did this
 (`docs/pr-media/352/outline-before-after-90px.png`). The render does not prove the shader
 compiles for WebGL; say so in the pull request and leave that to an Editor check.
+## Legacy InputField 안내 문구의 글자 크기
+
+`Text`에서 `Best Fit`과 세로 `Overflow`를 함께 켜면 입력칸 높이보다 큰
+글자가 선택될 수 있습니다. 옵션 회원가입 창은 40포인트로 커진 영어
+비밀번호 안내 문구가 두 줄로 꺾여 테두리를 넘었습니다. 한 줄 안내 문구를
+검수할 때는 각 언어의 줄 수와 생성된 글자 정점이 입력칸 안에 드는지
+확인합니다.
+
 # Admin room search text clipping
 
 When changing a legacy `InputField` height, inspect the nested text area's actual
