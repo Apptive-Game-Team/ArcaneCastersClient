@@ -102,7 +102,8 @@ namespace GameScene.Object
                 line.endWidth = 0.025f;
                 line.numCapVertices = 1;
                 line.material = crackMaterial;
-                line.sortingOrder = 11;
+                // 균열은 바닥에 남고 그 위를 지나는 유닛에 가려져야 한다.
+                line.sortingOrder = -1;
                 cracks.Add(line);
             }
         }
