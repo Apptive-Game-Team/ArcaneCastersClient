@@ -31,6 +31,9 @@ namespace WordOnline.Tests
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 yield return new EnterPlayMode();
             }
+            // 각 테스트가 Play Mode를 나갈 때까지 가짜 계정으로 로비에 접속 상태를 보내지 않는다.
+            var heartbeat = Object.FindObjectOfType<FriendPresenceHeartbeat>();
+            if (heartbeat != null) heartbeat.gameObject.SetActive(false);
             previousUser = SceneContext.User;
             previousMatch = SceneContext.MatchInfo;
             previousToken = SceneContext.JwtToken;

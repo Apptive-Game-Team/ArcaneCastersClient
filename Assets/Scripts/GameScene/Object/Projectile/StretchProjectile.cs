@@ -55,6 +55,7 @@ namespace GameScene.Object.Projectile
 
         private const float MinimumDuration = 0.05f;
         private const float VisibleLength = 0.01f;
+        private const float GrabPullDuration = 0.8f;
 
         // Grab bursts out and then hangs on, so it reaches early and holds for the whole drag.
         // Punch leans back and slams, so most of its time is the wind-up. FireFist is the punch
@@ -74,8 +75,9 @@ namespace GameScene.Object.Projectile
         [SerializeField] private SpriteRenderer tipRenderer;
         [SerializeField] private Transform tipTransform;
         [SerializeField] private ArmStyle style = ArmStyle.Punch;
+        [SerializeField] private Sprite[] tipFrames;
 
-        /// <summary>Extra reach past the target, in world units, so the tip bites in.</summary>
+        /// <summary>대상 쪽으로 보정하는 시각 팔 길이. 주먹 끝이 닿도록 음수를 줄 수 있다.</summary>
         [SerializeField] private float overshoot;
 
         /// <summary>
@@ -124,6 +126,12 @@ namespace GameScene.Object.Projectile
             float extend = total * motion.Extend;
             float recoil = total * motion.Recoil;
             float retract = total * motion.Retract;
+            if (style == ArmStyle.Grab)
+            {
+                // Rust의 끌어오기 시간이 끝난 뒤 남은 재생 시간만 회수에 쓴다.
+                retract = Mathf.Min(retract, Mathf.Max(0f, total - extend - GrabPullDuration));
+                if (retract < 0.00001f) retract = 0f;
+            }
             float hold = Mathf.Max(0f, total - extend - recoil - retract);
 
             Sequence sequence = DOTween.Sequence()
@@ -137,11 +145,42 @@ namespace GameScene.Object.Projectile
                     .SetEase(motion.RecoilEase));
             }
 
-            sequence.AppendInterval(hold)
-                .Append(DOTween.To(() => progress, value => progress = value, 0f, retract)
-                    .SetEase(motion.RetractEase))
-                .SetLink(gameObject)
-                .SetTarget(this);
+            sequence.AppendInterval(hold);
+            if (retract > 0f)
+            {
+                sequence.Append(DOTween.To(() => progress, value => progress = value, 0f, retract)
+                    .SetEase(motion.RetractEase));
+            }
+            sequence.SetLink(gameObject).SetTarget(this);
+            AddTipFrames(sequence, extend, recoil, hold, retract);
+        }
+
+        private void AddTipFrames(Sequence sequence, float extend, float recoil, float hold, float retract)
+        {
+            if (tipRenderer == null || tipFrames?.Length != 4)
+            {
+                return;
+            }
+
+            tipRenderer.sprite = tipFrames[0];
+            if (style == ArmStyle.Grab)
+            {
+                sequence.InsertCallback(extend, () => tipRenderer.sprite = tipFrames[1]);
+                sequence.InsertCallback(extend + Mathf.Min(0.065f, hold * 0.25f), () => tipRenderer.sprite = tipFrames[2]);
+                if (retract > 0f)
+                {
+                    sequence.InsertCallback(extend + hold, () => tipRenderer.sprite = tipFrames[3]);
+                }
+                return;
+            }
+
+            // 불주먹의 발광은 짧은 타격 뒤 팔을 거두기 시작할 때까지 남긴다.
+            bool fireFist = style == ArmStyle.FireFist;
+            float prepareTime = extend * (fireFist ? 0.64f : 0.76f);
+            float recoverTime = extend + recoil + (fireFist ? hold : 0f);
+            sequence.InsertCallback(prepareTime, () => tipRenderer.sprite = tipFrames[1]);
+            sequence.InsertCallback(extend, () => tipRenderer.sprite = tipFrames[2]);
+            sequence.InsertCallback(recoverTime, () => tipRenderer.sprite = tipFrames[3]);
         }
 
         // LateUpdate, so this frame's movement of the caster and the target is already applied.
@@ -181,7 +220,9 @@ namespace GameScene.Object.Projectile
 
             transform.position = from;
             transform.rotation = ProjectileUtil.GetRotation(from, to, world);
-            length = Mathf.Max(0f, ProjectileUtil.GetCameraPlaneLength(from, to, world) + overshoot);
+            float targetDistance = ProjectileUtil.GetCameraPlaneLength(from, to, world);
+            // 가까운 대상에게도 팔이 뻗는 구간을 남긴다.
+            length = targetDistance + Mathf.Max(overshoot, -targetDistance * 0.75f);
         }
 
         private void ApplyProgress(float value)

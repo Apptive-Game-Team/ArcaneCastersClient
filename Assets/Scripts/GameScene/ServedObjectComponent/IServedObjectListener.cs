@@ -1,5 +1,10 @@
 namespace GameScene.ServedObjectComponent
 {
+    public interface IAttackPose
+    {
+        bool HasAttackPose { get; }
+    }
+
     /// <summary>
     /// Implemented by prefab-authored components that need the <see cref="ServedObject"/> of the
     /// object they live on.

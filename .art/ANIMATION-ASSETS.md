@@ -7,31 +7,75 @@ Unity 런타임에서 하나의 소환수 외형을 구성하는 기본 프레�
 
 | 실제 파일 | 의미 이름 | 런타임 연결 |
 |---|---|---|
-| `ElectricSpearman.png`, `ElectricSpearmanAttacking.png` | 전기 창병 · 기본 / 찌르기 | `AttackSpriteSwapController`, 공격 이벤트에서 0.14초 표시 |
-| `ArcaneInfantry.png` | 비전 보병 · 기본 준비 자세 | `InfantryPoseController` 정지 상태 |
-| `ArcaneInfantryAttacking.png` | 비전 보병 · 마력 칼날 타격 | 공격 이벤트에서 0.16초 우선 표시 |
-| `ArcaneInfantryWalkLeft.png`, `ArcaneInfantryWalkRight.png` | 비전 보병 · 두 발걸음 | 이동 이벤트가 이어질 때 0.16초마다 교대, 지지하는 발 기준 |
+| `ElectricSpearman.png`, `ElectricSpearmanWalk01.png`–`ElectricSpearmanWalk08.png` | 전기 창병 · 대기와 양발 보행 | 지면 이동 1.12칸마다 여덟 장을 재생한다. 기준 속도 1.82칸/초에서 한 주기는 약 0.62초 |
+| `ElectricSpearmanAttacking.png`, `ElectricSpearmanRecover01.png`–`ElectricSpearmanRecover03.png` | 전기 창병 · 찌르기와 창 회수 | 같은 서버 틱의 `HitEvent`에서 표적을 보고 `Attack`에서 첫 장을 표시한다. 네 장을 0.06초씩 재생한다 |
+| `ArcaneInfantry.png`, `ArcaneInfantryWalkLeft.png`, `ArcaneInfantryWalkRight.png`, `ArcaneInfantryWalk02–04.png`, `ArcaneInfantryWalk06–08.png` | 비전 보병 · 대기와 양발 보행 | `GroundedUnitPoseController`에서 지면 이동 1.12칸마다 여덟 자세를 재생한다. 기존 양발 자세를 각각 01·05로 사용한다 |
+| `ArcaneInfantryAttacking.png`, `ArcaneInfantryRecover01–03.png` | 비전 보병 · 마력 칼날 타격과 회수 | 서버의 공격과 같은 틱에 첫 자세를 표시하고 0.24초간 표적을 바라본다 |
+| `PveCorruptedWindSpiritHover01.png`–`PveCorruptedWindSpiritHover04.png`, `PveCorruptedWindSpiritGlide01.png`–`PveCorruptedWindSpiritGlide04.png` | 타락한 바람 정령 · 떠 있기와 활공 | 서버 위치로 수평 이동을 판정한다. 정지 1.20초와 활공 1.04초 주기 |
+| `PveCorruptedWindSpiritDescent01.png`–`PveCorruptedWindSpiritDescent04.png` | 타락한 바람 정령 · 몸을 숙이며 하강 | 연속 위치 갱신에서 고도가 내려갈 때 각 하강 높이에 맞는 자세를 고른다. 제거가 시작되면 마지막 자세를 유지한다 |
+| `VineSpiritWalk01.png`–`VineSpiritWalk08.png` | 덩굴 정령 · 밑동을 번갈아 딛는 이동 | 이동 0.6칸마다 여덟 자세를 반복한다. 0.5칸/초에서 1.2초 |
+| `VineSpiritRelease01.png`–`VineSpiritRelease04.png` | 덩굴 정령 · 씨앗 발사와 복귀 | 각 정령이 공격 이벤트에서 첫 자세를 표시하고 0.08초 간격으로 전환한다. 총 0.32초 |
+| `PveCorruptedVineSpiritCrawl01.png`–`PveCorruptedVineSpiritCrawl08.png` | 타락한 덩굴 정령 · 뿌리를 풀고 감아 지면을 이동 | 이동 0.6칸마다 여덟 자세 한 바퀴. 기준 속도 0.5칸/초에서 1.2초 |
+| `PveCorruptedVineSpiritLash01.png`–`PveCorruptedVineSpiritLash04.png` | 타락한 덩굴 정령 · 덩굴 타격과 복귀 | 공격 이벤트에서 첫 자세를 즉시 표시하고 0.06초 간격으로 복귀한다. 총 0.24초 |
+| `RockRolling.png`, `RockRollingRoll02.png`–`RockRollingRoll08.png` | 구르는 바위 · 기본과 회전 여덟 자세 | 화면 평면의 이동 거리를 바위 둘레로 나누어 자세를 고른다. 반사로 진행 방향이 바뀌면 같은 자세부터 역순으로 재생한다. `RockShot`은 기본 자세를 공유한다 |
+| `ChickenCommando.png`, `ChickenCommandoDescent02.png`–`ChickenCommandoDescent04.png`, `ChickenCommandoLand01.png`–`ChickenCommandoLand04.png` | 치킨 특공대 · 낙하산 하강과 착지 | 보간된 고도가 내려가면 낙하산을 놓는 자세까지 고른다. 최초 지면 접촉 뒤 착지 네 장을 0.22초간 표시한다 |
+| `chicken_commando_default.png`, `ChickenCommandoRun01.png`–`ChickenCommandoRun08.png`, `ChickenCommandoAttack01.png`–`ChickenCommandoAttack04.png` | 치킨 특공대 · 대기, 양발 달리기, 지팡이 타격과 복귀 | 실제 지면 이동 1.28칸마다 달리기 한 바퀴. 공격 이벤트에서 타격과 복귀를 0.2초간 표시한다 |
 | `MagmaSpirit.png` | 용암 갑각 악마 · 선 기본 자세 | `MagmaSpirit.prefab` 기본 SpriteRenderer |
-| `MagmaSpiritAttacking.png` | 용암 갑각 악마 · 내려찍기 자세 | `OnAttackSpriteSwapper.onAttackSprite` |
-| `MagmaSpiritSpawn.png` | 용암 갑각 악마 · 지면 돌파 소환 자세 | 생성 시 0.28초 표시 |
+| `MagmaSpiritSpawn01–04.png` | 용암 갑각 악마 · 지면을 뚫고 일어나는 소환 4장 | `GroundedUnitPoseController.spawnFrames`에서 0.28초 동안 재생 |
+| `MagmaSpiritWalk01–08.png` | 용암 갑각 악마 · 양발을 번갈아 딛는 걷기 8장 | `GroundedUnitPoseController.walkFrames`에서 지면 이동 0.64칸마다 반복 |
+| `MagmaSpiritCast01–04.png` | 용암 갑각 악마 · 주먹으로 지면을 누르고 몸을 펴는 발동 4장 | `summonAttack`을 받은 소환자에서 0.20초 동안 재생 |
+| `FireSpiritWalk01–08.png` | 불의 정령 · 앞발과 뒷발을 교대로 딛는 걷기 8장 | `GroundedUnitPoseController.walkFrames`에서 지면 이동 0.68칸마다 반복 |
+| `FireSpiritSpray01–04.png` | 불의 정령 · 턱을 열어 분사하고 돌아오는 자세 4장 | `SprayedFlame.sourceId`의 시전자에서 분사 방향을 고정하고 0.50초 동안 재생 |
+| `RockMageWalk01–08.png` | 돌 마법사 · 두 발을 번갈아 디디는 걷기 8장 | `GroundedUnitPoseController.walkFrames`에서 지면 이동 0.96칸마다 반복 |
+| `RockMageCast01–04.png` | 돌 마법사 · 지팡이 발사와 복귀 4장 | 같은 전투 패킷의 `RockShot` 2발이 첫 자세의 청록 결정에서 나오며 본체 자세는 0.50초 동안 한 번 재생 |
 | `MagmaExplosion.png` | 마그마 폭발 · 기본/초기 갑각 자세 | `MagmaExplosion.prefab` 기본 SpriteRenderer |
 | `MagmaExplosionStrike1.png`–`MagmaExplosionStrike4.png` | 마그마 폭발 · 균열 시작 → 개방 → 피크 → 냉각 | `SpriteFrameAnimator`, 0.1초 간격, 비반복 |
-| `RockGolem.png` | 이끼바위 골렘 · 기본 자세 | `RockGolem.prefab` 기본 SpriteRenderer |
-| `RockGolem2.png` | 이끼바위 골렘 · 공격 자세 | `OnAttackSpriteSwapper.onAttackSprite` |
-| `TreeGolem.png` | 고목 수호자 · 기본 자세 | `TreeGolem.prefab` 기본 SpriteRenderer |
-| `TreeGolem2.png` | 고목 수호자 · 공격 자세 | `OnAttackSpriteSwapper.onAttackSprite` |
+| `RockGolem.png` | 이끼바위 골렘 · 기본 자세 | `GroundedUnitPoseController` 대기 자세 |
+| `RockGolemWalk01.png`–`RockGolemWalk08.png`, `RockGolemWalk04To05.png` | 이끼바위 골렘 · 양발 보행과 내딛는 중간 자세 | 실제 XZ 이동 0.66칸마다 한 바퀴. 기준 속도 0.5칸/초에서 1.32초 |
+| `RockGolem2.png`, `RockGolemRecover01.png`–`RockGolemRecover03.png` | 이끼바위 골렘 · 펀치 타격과 복귀 | 기존 타격을 공격 이벤트에서 즉시 표시한다. 0.05초 간격 네 자세 |
+| `WallGolem.png`, `WallGolemWalk01.png`–`WallGolemWalk08.png` | 방벽 골렘 · 양발 보행과 체중 이동 | 실제 지면 이동 0.66칸마다 여덟 자세를 재생한다. 기본 속도 0.3칸/초에서 2.2초 |
+| `WallGolemPunch01.png`–`WallGolemPunch04.png` | 방벽 골렘 · 주먹 타격과 회수 | `Attack` 상태를 받는 순간 주먹이 닿는 자세를 표시한다. 네 자세가 0.08초씩 이어진다 |
+| `TowerbackWalk01.png`–`TowerbackWalk08.png` | 포탑등이 · 포탑의 무게를 받는 양발 보행 | 지면 이동 0.48칸마다 여덟 자세를 재생한다. 기본 속도 0.325칸/초에서 약 1.48초 |
+| `TowerbackPunch01.png`–`TowerbackPunch04.png`, `TowerbackFire01.png`–`TowerbackFire04.png` | 포탑등이 · 지상 주먹 타격과 대공 포신 발사·반동 | 지상은 `Attack`에서 주먹 타격을 표시하고, 대공은 `RockShot` 발사 시 포구에서 탄을 내보낸다. 각 동작은 네 자세를 0.08초씩 재생한다 |
+| `SeaSerpentHead.png`, `SeaSerpentGlide01.png`–`SeaSerpentGlide08.png` | 바다뱀 · 대기와 목을 굽혔다 펴는 이동 | 실제 지면 이동 0.88칸마다 여덟 자세를 재생한다. 기본 속도 0.55칸/초에서 1.6초 |
+| `SeaSerpentFire01.png`–`SeaSerpentFire04.png` | 바다뱀 · 물줄기 발사와 턱 회수 | 네 자세가 물줄기 지속 시간 0.35초 동안 이어진다. 같은 서버 틱의 발사원이 확인되면 머리의 입 위치에서 물줄기를 그린다 |
+| `DimensionToad.png`, `DimensionToadRetreat01.png`–`DimensionToadRetreat08.png` | 차원 두꺼비 · 대기와 여섯 발 도주 | 실제 지면 이동 1.28칸마다 여덟 자세를 재생한다. 가까운 앞발·먼 중간발·가까운 뒷발이 체중을 받다가 반대편 세 발에 넘긴다 |
+| `MiniRockSwarm.png`, `MiniRockWalk01.png`–`MiniRockWalk08.png` | 꼬마돌 · 대기와 양발 보행 | 실제 지면 이동 0.48칸마다 여덟 자세를 재생한다. 기본 속도 0.5칸/초에서 0.96초 |
+| `MiniRockPunch01.png`–`MiniRockPunch04.png` | 꼬마돌 · 짧은 주먹 타격과 회수 | `HitEvent`에서 표적 쪽으로 돌고 첫 자세를 표시한다. 네 자세가 0.08초씩 이어진다 |
+| `StormRider.png`, `StormRiderGlide01.png`–`StormRiderGlide08.png` | 폭풍 기수 · 대기와 구름 질주 | 실제 지면 이동 1.92칸마다 구름의 앞뒤가 부풀고 눌리는 여덟 자세를 재생한다. 기본 속도 3칸/초에서 한 주기는 0.64초다 |
+| `StormRiderThrust01.png`–`StormRiderThrust05.png` | 폭풍 기수 · 창 타격과 회수 | `HitEvent`에서 표적 방향으로 창을 내민다. 창을 거두고 자세를 정돈하는 다섯 장을 0.08초씩 재생한다 |
+| `EmberSpiritSwarm.png`, `EmberSpiritTrot01.png`–`EmberSpiritTrot08.png` | 불씨 정령 · 대기와 네 발 보행 | 대각선으로 마주한 앞발과 뒷발이 체중을 번갈아 받는다. 이동 0.72칸마다 여덟 자세를 재생한다 |
+| `EmberSpiritSwipe01.png`–`EmberSpiritSwipe04.png` | 불씨 정령 · 앞발 타격과 회수 | 개체별 `HitEvent`에서 표적 쪽으로 앞발을 내민다. 네 자세가 0.08초씩 이어진다 |
+| `SeedSpiritSwarm.png`, `SeedSpiritStep01.png`–`SeedSpiritStep08.png` | 씨앗 정령 · 대기와 밑동 보행 | 밑동 잎이 지면을 번갈아 밀고 위쪽 새싹과 흰 꽃이 뒤따른다. 이동 0.72칸마다 여덟 자세를 재생한다 |
+| `SeedSpiritLeafHit01.png`–`SeedSpiritLeafHit04.png` | 씨앗 정령 · 앞 잎 타격과 회수 | 개체별 `HitEvent`에서 몸을 낮추고 앞 잎을 뻗는다. 네 자세를 각각 0.08초간 표시한다 |
+| `ZapMouse.png`, `ZapMouseRun01.png`–`ZapMouseRun08.png` | 찌릿쥐 · 대기와 네 발 질주 | 지면 이동 1.2칸마다 대각선 앞발과 뒷발이 체중을 넘기는 여덟 자세를 재생한다 |
+| `ZapMouseSpikeHit01.png`–`ZapMouseSpikeHit04.png` | 찌릿쥐 · 가시 타격과 회수 | 피해를 준 틱에 표적 방향으로 머리와 앞쪽 가시를 낮추며 네 자세를 0.08초씩 재생한다 |
+| `TreeGolem.png` | 고목 수호자 · 기본 자세 | `GroundedUnitPoseController` 대기 자세 |
+| `TreeGolemWalk01.png`–`TreeGolemWalk08.png` | 고목 수호자 · 양발의 접촉, 체중 이동, 지나가기, 다음 착지 | 실제 XZ 이동 0.9칸마다 한 바퀴. 기준 속도 0.5칸/초에서 1.8초 |
+| `TreeGolem2.png`, `TreeGolemRecover01.png`–`TreeGolemRecover03.png` | 고목 수호자 · 펀치 타격과 복귀 | 공격 이벤트에서 타격 프레임을 즉시 표시하고 0.05초 간격으로 복귀. 총 0.2초 |
+| `BeanShooter.png`, `BeanShooterWalk01.png`–`BeanShooterWalk08.png` | BeanShooter · 대기와 네 뿌리발 보행 | 먼 뒷발, 먼 앞발, 가까운 뒷발, 가까운 앞발의 들기와 디디기 순으로 여덟 자세를 재생한다. 실제 XZ 이동 0.6칸마다 한 바퀴이며 기준 속도 0.6칸/초에서 1초 |
+| `BeanShooterAttack.png`, `BeanShooterRecover01.png`–`BeanShooterRecover02.png` | BeanShooter · 발사와 줄기 복귀 | 공격 이벤트에서 발사 자세를 즉시 표시한다. 세 자세가 각각 0.08초씩 이어진다 |
+| `StormStag.png`, `StormStagGallop01.png`–`StormStagGallop08.png` | 충격 사슴 · 대기와 네 발 질주 | 보간된 지면 이동 2.4칸마다 여덟 자세를 재생한다. 큰 좌표 보정 구간을 제외한다 |
+| `StormStagImpact01.png`–`StormStagImpact03.png` | 충격 사슴 · 뿔 충돌과 체중 회수 | `HitEvent`가 시작점이다. 대상 방향으로 세 자세를 0.18초간 표시하고 유효한 이동 방향으로 질주를 이어 간다 |
 | `EvilEnt.png` | 사악한 고목 · 기본 자세 | `EvilEnt.prefab` 기본 SpriteRenderer |
-| `EvilEnt2.png` | 사악한 고목 · 팔을 뻗은 공격 자세 | `AttackSpriteSwapController.swapSprite`, 공격 이벤트에서 0.1초 표시 |
+| `EvilEnt.png`, `EvilEntWalk01.png`–`EvilEntWalk08.png` | 사악한 고목 · 대기와 양쪽 뿌리발 보행 | 일반 고목은 이동 1.8칸마다 여덟 장을 재생한다. 차원문 보스는 기본 자세를 공유한다 |
+| `EvilEnt2.png`, `EvilEntBrace02.png`, `EvilEntBrace03.png` | 사악한 고목 · 팔을 내보낼 때 상체를 지탱하는 자세 | 일반 고목과 차원문 보스가 공격 이벤트에서 세 장을 0.24초간 재생한다. 평상시와 공격 그림의 팔 시작점 높이가 같다 |
+| `evil_ent_arm_segment.png`, `evil_ent_arm_fist.png`, `evil_ent_arm_fist_02.png`–`evil_ent_arm_fist_04.png` | 사악한 고목 · 뻗는 가지 팔과 주먹 네 자세 | `EvilEntPunchArm`의 팔 길이에 맞춰 가지를 반복한다. 주먹은 조이기, 서버 타격과 맞춘 최대 신장, 회복 순서로 바뀐다 |
+| `evil_ent_grab_segment.png`, `evil_ent_grab_claw.png`, `evil_ent_grab_claw_02.png`–`evil_ent_grab_claw_04.png` | 사악한 고목 · 대상을 붙잡는 발톱 | 펼친 발톱이 22% 시점에 닿아 오므라든다. 끌어오는 0.8초 동안 잡은 자세가 이어진다. 회수 시간이 있으면 발톱을 다시 펼친다 |
+| `evil_ent_burn_segment.png`, `evil_ent_burn_fist.png`, `evil_ent_burn_fist_02.png`–`evil_ent_burn_fist_04.png` | 사악한 고목 · 탄 가지 팔과 불주먹 | 주먹 안쪽 균열이 예열과 함께 밝아진다. 서버 타격 시점인 45%에 가장 넓게 벌어지고 회수를 시작하면 좁아진다 |
 | `PlayerCharacterBase.png` | 수습 마법생 · 지팡이를 세운 기본 자세 | `Player.prefab` 의 `PlayerImage` SpriteRenderer |
 | `PlayerCharacterAttack.png` | 수습 마법생 · 지팡이를 앞으로 뻗은 공격 자세 | `AttackSpriteSwapController.swapSprite`, 공격 이벤트에서 0.3초 표시 |
-| `AquaArcher.png` | 물결 궁수 · 활시위를 당긴 기본 자세 | `AquaArcherAttackPresenter` 기본 Sprite |
-| `AquaArcherAttack.png` | 물결 궁수 · 시위를 놓은 공격 자세 | 공격 이벤트에서 0.08초 표시 |
+| `AquaArcher.png`, `AquaArcherWalk01.png`–`AquaArcherWalk08.png` | 물결 궁수 · 활을 든 대기와 양발 보행 | 실제 지면 이동 0.88칸마다 여덟 자세를 재생한다. 기준 속도 1칸/초에서 0.88초 |
+| `AquaArcherAttack.png`, `AquaArcherRecover01.png`–`AquaArcherRecover02.png` | 물결 궁수 · 시위를 놓은 뒤 손을 내려 다음 화살을 거는 자세 | `WaterShot` 생성과 같은 서버 프레임의 `OnAttack`에 시작한다. 0.08초씩 세 자세를 표시한다 |
 | `RockTurret.png` | 인간제 투석 포탑 · 장전 자세 | `RockTurret.prefab` 기본 SpriteRenderer |
-| `RockTurretAttacking.png` | 인간제 투석 포탑 · 발사 직후 자세 | `AttackSpriteSwapController.swapSprite`, 공격 이벤트에서 0.1초 표시 |
+| `RockTurretFire01.png`–`RockTurretFire04.png` | 인간제 투석 포탑 · 빈 슬링 발사, 반동, 복귀와 재장전 | 참조형 `RockShot`이 빈 슬링 중심에서 출발할 때 첫 자세를 표시한다. 네 장을 0.075초씩 재생한다 |
 | `WaterSlime.png` | 물 슬라임 · 한 개체 기본 자세 | `WaterSlime.prefab` 기본 SpriteRenderer |
-| `WaterSlimeAttackSpit.png` | 물 슬라임 · 물 뱉기 자세 | `AttackSpriteSwapController.swapSprite`, 공격 이벤트에서 0.15초 표시 |
+| `WaterSlimeCrawl01.png`–`WaterSlimeCrawl08.png` | 물 슬라임 · 지면 이동 | 실제 이동 0.96칸마다 여덟 자세를 재생한다 |
+| `WaterSlimeSpit01.png`–`WaterSlimeSpit04.png` | 물 슬라임 · 물 뱉기와 복귀 | 네 자세를 0.08초씩 재생한다. 참조형 `WaterShot`이 시작되면 첫 자세와 방향을 맞춘다 |
 | `PveBrickGolem.png` | 벽돌 골렘 · 두 주먹을 땅에 댄 기본 자세 | `PveBrickGolem.prefab` 기본 SpriteRenderer |
-| `PveBrickGolem2.png` | 벽돌 골렘 · 한 팔을 높이 든 내려찍기 자세 | `AttackSpriteSwapController.swapSprite`, 공격 이벤트에서 0.1초 표시 |
+| `PveBrickGolem2.png` | 벽돌 골렘 · 한 팔을 높이 든 내려찍기 자세 | `BrickGolemPoseController`, 일반 공격 상태에서 0.1초 표시 |
+| `PveBrickGolemSweep01.png`–`PveBrickGolemSweep04.png` | 벽돌 골렘 · 휩쓸기와 복귀 | `BrickGolemSweepPose`가 가리키는 보스의 몸 자세. 서버의 0.4초 신호에서 0.1초씩 표시 |
+| `brick_golem_slam_warning_01.png`–`brick_golem_slam_warning_04.png` | 벽돌 골렘 · 내려찍기 예고 균열 | `BrickGolemSlamWarning`의 `GroundWarningProjectile`. 서버가 보낸 예고 시간의 0%, 25%, 50%, 75%에서 교체 |
 
 실제 파일명과 `.meta` GUID는 런타임 참조 때문에 유지한다. 문서와 홈페이지에서는
 숫자 접미사 대신 의미 이름을 표시한다.
@@ -42,9 +86,10 @@ Unity 런타임에서 하나의 소환수 외형을 구성하는 기본 프레�
 0.2초 뒤 원래 프레임으로 복귀한다. Transform 보정 없이 Sprite만 바꾸므로 두
 이미지가 아래 조건을 만족해야 한다.
 
-`AquaArcherAttackPresenter`는 평상시에 당긴 프레임을 유지하다 공격 이벤트에서
-놓은 프레임으로 즉시 바꾸고 0.08초 뒤 복귀한다. 위치 튐을 막기 위해 별도
-Transform 스케일 변형은 적용하지 않는다.
+`AquaArcher.prefab`의 `GroundedUnitPoseController`는 발사 자세를 먼저 표시하고
+시위와 손이 돌아오는 두 프레임 뒤 이동 또는 대기 자세로 복귀한다. 물결 궁수의
+`WaterShot`은 발사 그림의 활목에 맞춰 74px 오른쪽, 113px 위에서 출발하며
+왼쪽을 쏠 때 가로 위치도 뒤집는다. `Tutorial/AquaArcher.prefab`은 공용 기본 그림을 사용한다.
 
 `MagmaSpiritSpawnPresenter`는 일반 소환 연출을 재생하는 생성에서만 지면 돌파
 프레임을 0.28초 표시한 뒤 선 기본 자세로 복귀한다. 동기화 복구처럼
@@ -55,7 +100,7 @@ Transform 스케일 변형은 적용하지 않는다.
 `RockTurret`만 발사 직후 프레임을 0.1초 표시한다.
 
 `EvilEnt`는 공용 `AbstractRangeMob`의 `AttackSpriteSwapController`를 사용한다.
-`TreeGolem`이 쓰는 레거시 `OnAttackSpriteSwapper`가 아니다. `EvilEnt.prefab`은
+`EvilEnt.prefab`은
 `swapSprite`에 `EvilEnt2.png`만 지정하고 `duration`은 상위 프리팹 값 0.1초를
 그대로 쓴다. 이 컨트롤러도 Transform은 건드리지 않고 `SpriteRenderer.sprite`만
 바꾸므로 아래 조건이 그대로 적용된다.
@@ -76,18 +121,26 @@ Transform 스케일 변형은 적용하지 않는다.
 
 검증할 때 두 PNG를 같은 PPU로 겹쳐 발점, 골반, 머리 중심을 대조한다.
 `RockGolem`과 `RockGolem2`는 256x244, PPU 100, Bottom Center로 교정했다.
-`TreeGolem`과 `TreeGolem2`는 PPU가 서로 달라 재작업 전에 교정이 필요하다.
-`TreeGolem`은 240x256에 PPU 100, `TreeGolem2`는 256x215에 PPU 80이다.
+이끼바위 골렘의 보행과 펀치 복귀도 같은 캔버스와 피벗을 사용한다. 보행의 고유 자세는
+9개다. 4번 자세의 기존 4칸 중 뒤 2칸을 먼 발이 앞으로 나가는 중간 자세에 사용한다.
+체중 이동은 양쪽 모두 기존 배열의 4칸 동안 이어진다.
+`TreeGolem`과 `TreeGolem2`는 240×256 / 312×256, PPU 85, Bottom Center다.
+이슈 #482에서 펀치 자세의 발 간격을 75px로 조정했다. 기본 자세는 77px이며 두 자세의 지면 접점 차이는 1px 이하다.
+보행 프레임에는 기본 자세의 캔버스를, 펀치 복귀에는 타격 자세의 캔버스를 사용한다.
+`GroundedUnitPoseController`는 `OnMoved` 대신 루트의 실제 XZ 변위를 잰다. 고목
+수호자의 기준 속도 0.5칸/초에서는 60Hz 위치 갱신당 이동량이 약 0.0083칸으로,
+`PositionUpdater`의 `OnMoved` 조건인 0.01칸을 넘지 않을 수 있다. 보행을 연결할 때는
+20Hz와 60Hz의 실제 위치 갱신으로 모든 프레임을 지나는지 확인한다.
 
 `EvilEnt`와 `EvilEnt2`는 224x256, PPU 100, Bottom Center로 일치한다. 두 프레임을
 프레임마다 따로 자르지 않고 하나의 공유 크롭 박스와 하나의 공유 배율로 함께
 내보냈기 때문에, 지면 접점 픽셀이 사후 대조가 아니라 제작 방식으로 이미 동일하다.
-`TreeGolem` 쌍이 어긋난 원인이 프레임별 개별 크롭·개별 배율이므로, 새 공격
-프레임은 이 방식으로 만든다. 캔버스 크기가 같아지는 것은 결과이지 목표가 아니다.
+`TreeGolem2`는 기존 펀치 캔버스와 주먹의 최대 가로 위치를 유지했다. 기본 자세의 양발을 기준으로 펀치 그림을 정렬했다.
 
-`WaterSlime`과 `WaterSlimeAttackSpit`은 320x224, PPU 200, Bottom Center로
-일치한다. 두 프레임은 하나의 공유 소스 픽셀 배율과 하단 기준선을 사용하며,
-공격 프레임 오른쪽의 추가 폭은 물 투사체를 위한 투명 캔버스다.
+`WaterSlime` 대기와 새 이동·발사 프레임은 320×224, 200 PPU, 하단 중앙 피벗을
+공유한다. 기존 대기의 폭을 기준으로 몸통을 캔버스 왼쪽에 등록한다. 발사 그림의 입은
+좌상단에서 (169.5, 164.5)px이며 피벗 기준 월드 오프셋은 (0.0475, 0.2975)다.
+`WaterShot`은 렌더러에서 이 입 좌표를 좌우로 반전해 시작한다.
 
 ## 오라 의미
 
@@ -292,8 +345,8 @@ PPU·pivot·앵커 좌표를 같이 출력한다.
 
 | 실제 파일 | 의미 이름 | 사용 방식 |
 |---|---|---|
-| `Effect/AreaOfEffect/RepairAura.png` | repair_totem · 수리 범위 경계 | `RepairTotem.prefab` 자식 SpriteRenderer, `AuraRadiusScaler`가 크기 결정 |
-| `Effect/AreaOfEffect/RallyZone.png` | rallying_totem · 집결 구역 경계 (`effect_radius`) | `RallyingTotem.prefab` 자식 `RallyZone`, `AuraRadiusScaler`가 크기 결정, `GroundPinnedChild`가 땅 XZ 평면에 눕히고 낙하 중에도 땅에 고정 |
+| `Effect/AreaOfEffect/RepairAura.png`, `RepairAuraLight02.png`–`RepairAuraLight06.png` | repair_totem · 수리 범위 경계와 잎의 불빛 | `RepairTotem.prefab`의 `RepairAura`에 연결. `effect_radius`를 기준으로 XZ 바닥에 두고, 0.28초 간격으로 여섯 장을 재생한다 |
+| `Effect/AreaOfEffect/RallyZone.png`, `RallyZoneEmber01.png`–`RallyZoneEmber08.png` | rallying_totem · 집결 구역 경계와 불씨 | `RallyingTotem.prefab`의 `RallyZone`에 연결. `AuraRadiusScaler`가 `effect_radius`로 크기를 정하고 `GroundPinnedChild`가 낙하 중에도 XZ 바닥에 놓는다. 불빛은 0.22초 간격으로 시계 방향으로 이어진다 |
 
 - **상태 오라를 키워서 범위 표시로 쓰지 않는다.** element 오라 6종은 전부 가로
   1.28 world unit 로 그려져 있고 실제 최대 사용처가 `FireSpirit`의 2.8배, 즉 3.58
@@ -342,34 +395,53 @@ PPU·pivot·앵커 좌표를 같이 출력한다.
 배율과 캔버스 배치를 공유한다. 지상형은 눈 내부 색만 밝게 바꾸며 몸, 지느러미,
 꼬리, 입과 알파는 공중형과 픽셀 단위로 동일하게 유지한다.
 
+## 지옥불 군단장 프레임
+
+| 파일 | 표시 동작 | 연결 |
+| --- | --- | --- |
+| `FireLordSpiritHover01–06.png` | 외투 끝과 뒷갑각의 공중 대기 | `AerialUnitPoseController.hoverFrames` |
+| `FireLordSpiritApproach01–06.png` | 외투가 뒤로 흐르는 접근 | `AerialUnitPoseController.approachFrames` |
+
+256×162 RGBA, PPU 100, 하단 중앙 피벗이다. 각각 장당 0.17초씩 1.02초 주기로 반복한다. 접근은 같은 방향의 수평 위치 갱신 두 건에서 시작한다. 자식 소환으로 한 차례 밀리거나 수직으로만 이동할 때는 대기 자세를 유지한다.
+
+## 군단장의 불꽃 정령 프레임
+
+| 파일 | 표시 동작 | 연결 |
+| --- | --- | --- |
+| `FireChildSpiritHover01–06.png` | 날개 판과 꼬리를 접었다 펴는 공중 대기 | `AerialUnitPoseController.hoverFrames` |
+| `FireChildSpiritRelease01–04.png` | 앞쪽 건틀릿의 불꽃 발사와 복귀 | `AerialUnitPoseController.releaseFrames` |
+
+228×256 RGBA, PPU 200, 하단 중앙 피벗이다. 대기는 장당 0.17초씩 1.02초 주기로 반복한다. 발사는 소환된 정령의 개별 공격 이벤트에 맞춰 장당 0.08초씩 재생한다. 불꽃 투사체는 기존 `FireShot`을 사용한다.
+
+## 번개 정령 프레임
+
+| 파일 | 표시 동작 | 연결 |
+| --- | --- | --- |
+| `ThunderSpiritHover01–06.png` | 윗부분과 꼬리를 접었다 펴는 공중 대기 | `AerialUnitPoseController.hoverFrames` |
+| `ThunderSpiritRelease01–04.png` | 지상 발사와 복귀 | `AerialUnitPoseController.releaseFrames` |
+
+256×226 RGBA, PPU 200, 하단 중앙 피벗이다. 대기는 장당 0.17초씩 1.02초 주기로 반복한다. 발사는 공격 이벤트에 맞춰 장당 0.08초씩 재생한다. 서버가 소멸을 알리면 기존 사라짐 연출이 마지막 자세를 사용한다.
+
+## 거품 정령 프레임
+
+| 파일 | 표시 동작 | 연결 |
+| --- | --- | --- |
+| `BubbleSpiritHover01–06.png` | 윗물결과 뒤 물방울이 접혔다 펴지는 공중 대기 | `AerialUnitPoseController.hoverFrames` |
+| `BubbleSpiritRelease01–04.png` | 앞부분으로 거품을 밀어내는 발사와 복귀 | `AerialUnitPoseController.releaseFrames` |
+
+250×256 RGBA, PPU 200, 하단 중앙 피벗이다. 대기는 0.17초 간격으로 1.02초 반복한다. 발사는 공격 이벤트에서 첫 자세를 표시하고 0.08초 간격으로 복귀한다. 공중 위치는 서버 위치를 따르고 거품은 기존 `BubbleShot`으로 표시한다.
+
 ## Cloud Dragon 프레임
 
-| 실제 파일 | 의미 이름 | 프리팹 연결 |
+| 실제 파일 | 의미 | 프리팹 연결 |
 |---|---|---|
-| `CloudDragon.png` | 운룡 · 기본 자세 · 입에 물 없음 | `CloudDragon.prefab` 기본 SpriteRenderer |
-| `CloudDragonAttacking.png` | 운룡 · 물 분사 공격 자세 | `AttackSpriteSwapController.swapSprite` |
+| `CloudDragon.png` | 기본 그림 | `CloudDragon.prefab` 기본 SpriteRenderer |
+| `CloudDragonHover01–06.png` | 날개를 펴고 접는 공중 대기 | `AerialUnitPoseController.hoverFrames` |
+| `CloudDragonRelease01–04.png` | 턱 방출과 반동·회수 | `AerialUnitPoseController.releaseFrames` |
 
-두 프레임은 PPU 116.363636, Bottom Center 피벗, 몸통 배율·바닥선을 공유한다.
-`CloudDragon.png`는 `256x182`다. `CloudDragonAttacking.png`는 `540x182`로, 몸통은
-`CloudDragon.png`와 캔버스 폭이 다르지만 `AttackSpriteSwapController`가 Sprite만
-바꾸고 Transform은 건드리지 않으므로, 몸통은 두 캔버스의 가로 중심(각각 폭의
-50%, Bottom Center 피벗 기준)에서 같은 오프셋에 오도록 배치했다 — 캔버스 폭이
-다르면 중심 자체가 다른 픽셀 위치를 가리키므로, 몸통을 두 프레임에서 같은
-픽셀 오프셋에 두면 오히려 world 위치가 어긋난다. 폭이 늘어난 만큼은 전부
-물줄기 몫이고, 몸통 크기·바닥선·세로 위치는 `CloudDragon.png`와 동일하다.
-공격 이벤트가 발생하면 `CloudDragonAttacking.png`를 0.1초간 표시한 뒤 기본
-자세로 복원한다. 구형 물 아우라 `cloud.png`는 두 본체 프레임과 계속 분리해서
-렌더링한다.
+열 자세는 256×182 RGBA, PPU 116.363636, Bottom Center 피벗을 공유한다. 대기는 0.17초씩 반복하고 발사·회수는 0.08초씩 재생한다. 1.50초 물 발사 뒤 1.60초 연쇄 번개처럼 재생 도중 다음 Attack이 오면 해당 틱에 01을 표시한다. 발사 그림에서는 입과 날개가 움직이고, 몸 바깥의 물과 번개는 각각 `WaterShot`과 `ChainLightning`이 그린다. 기존 540×182 `CloudDragonAttacking.png`는 이전 물 분사 그림이다.
 
-`check-frame-pair.py`의 가로 차이 값은 이 쌍에서 크게 나온다(약 0.96 unit,
-한도 0.05) — 이 스크립트는 캔버스 하단 10% 띠의 가로 중심을 "발" 위치로 보는데,
-그 띠 안에 굵은 물줄기가 넓게 걸쳐 있어 중심이 물 쪽으로 크게 쏠린다. 실제
-몸통 정렬은 정상이다: 두 프레임을 각자의 pivot(각 캔버스 폭의 50%) 기준으로
-겹쳐 보면 날개·뿔·꼬리·등뼈 돌기가 픽셀 단위로 일치한다(세로 차이는 0.000으로
-그대로 통과). 이 스크립트는 좁고 완전히 대칭인 프레임 쌍을 가정하고 만들어져
-있어, 캔버스 폭이 다른 프레임에서 굵은 투사체가 바닥 근처를 지나가면 이렇게
-false positive를 낸다 — 숫자만 보지 말고 pivot 기준으로 겹친 그림을 반드시
-확인한다.
+운룡 변형에서 상속 Hover와 공통 공격 회전을 끈다. 몸통 렌더러의 부모는 유지하고 구형 물 아우라 `cloud.png`는 같은 자식 렌더러에 둔다. 정렬은 두 시퀀스에서 눈의 중심과 캔버스의 고정 피벗을 대조한다. 날개 끝이나 턱처럼 움직이는 외곽선으로 캔버스를 잘라 정렬하면 고정된 구름 몸통까지 떨려 보인다.
 
 ## 번개 강타 프레임
 
@@ -412,7 +484,9 @@ false positive를 낸다 — 숫자만 보지 말고 pivot 기준으로 겹친 �
 
 ### 합성
 
-프레임은 생성물이 아니라 결정적 합성 결과다. 원본 두 장
+이슈 #479에서는 기존 일곱 장의 y=168 위에 같은 다면체 먹구름을 합성했다. y=168부터 지면까지의 픽셀은 기존 프레임과 같다.
+
+초기 프레임은 아래 명령으로 합성했다. 원본 두 장
 (`.art/concept/lightning-strike/`)에서 다시 만들 수 있다. 검수 시트는
 `.art/sheets/lightning-strike-review.png`.
 
@@ -424,16 +498,16 @@ false positive를 낸다 — 숫자만 보지 말고 pivot 기준으로 겹친 �
   --frame-out 'Assets/Resources/Game/sprites/LightningCloudStrike{index}.png'
 ```
 
-## 폭발 이펙트 프레임 쌍 (`razor_gale`, `electric_explode`)
+## 폭발 이펙트 프레임 (`razor_gale`, `electric_explode`)
 
-`Assets/Resources/Game/explode/` 의 `razor_gale_frame_0/1` (192x155) 과
-`electric_explode_frame_0/1` (192x116) 은 각각 `SpriteFrameAnimator` 가 0.12초
-간격에 `loop: 1` 로 돌리는 두 프레임이다. 두 장의 캔버스 크기가 같아야 하고,
-`spritePixelsToUnits` 는 둘 다 100 이다.
+`Assets/Resources/Game/explode/`의 `razor_gale_frame_0`~`razor_gale_frame_3`
+(192×155)는 4프레임이며, `electric_explode_frame_0/1` (192×116)은 2프레임이다.
+두 효과는 `SpriteFrameAnimator`에서 0.12초 간격으로 반복하고 PPU는 100이다.
+칼바람 회오리의 네 프레임은 공통 투명 캔버스와 하단 기준선을 사용한다.
 
 ### `.meta` 의 `spritePivot` 을 믿지 마라. `alignment` 가 이긴다
 
-네 파일 모두 `spritePivot: {x: 0.5, y: 0.5}` 로 적혀 있지만 `alignment: 7` 이다.
+두 세트 모두 `spritePivot: {x: 0.5, y: 0.5}` 로 적혀 있지만 `alignment: 7` 이다.
 Unity 는 `alignment` 가 9 (Custom) 일 때만 `spritePivot` 을 쓰므로, 런타임 피벗은
 중앙이 아니라 **Bottom Center** 다. `Cloud Dragon 프레임` 절이 같은 함정을 이미
 적어 뒀다.
@@ -463,3 +537,93 @@ Unity 는 `alignment` 가 9 (Custom) 일 때만 `spritePivot` 을 쓰므로, 런
 `StoneGargoyleFly1`은 날개 올림, `StoneGargoyleFly2`는 수평, `StoneGargoyleFly3`은 날개 내림이다. `StoneGargoyle.prefab`의 `SpriteFrameAnimator`가 `1, 2, 3, 2`를 0.16초 간격으로 반복한다. 경계의 1을 공유하므로 화면에서는 `1 → 2 → 3 → 2 → 1 → 2…`로 왕복한다.
 
 세 파일은 192x165, PPU 100, Bottom Center이며 몸통 배율·눈 가로 기준·발톱 하단을 공유한다. `spriteMeshType: 0`인 Full Rect를 유지해 날개 자세마다 표시 경계가 바뀌지 않게 한다. 기존 정적 `StoneGargoyle.png`는 마법 아이콘으로 유지한다.
+
+## 천둥 새 비행
+
+`ThunderBirdFlap01–08`은 0.115초 간격으로 반복한다. 가까운 날개가 먼저 각도를 바꾸면 반대쪽 날개가 조금 늦게 따라온다. `ThunderBirdDive01–04`는 하강 시작 고도에서 0.4 월드 단위씩 내려갈 때 바뀐다. `ThunderBirdStrike01–04`는 피해 이벤트에서 시작해 0.08초 간격으로 부리 타격과 회수를 보여준다. `ThunderBirdClimb01–04`는 상승 중 0.125초 간격으로 반복한다. `ThunderBirdFall01–04`는 사망 시작 고도부터 지면까지 내려온 거리에 맞춰 날개를 접는다.
+
+24장은 368×280 RGBA, Full Rect, 200 PPU다. 공통 피벗은 이미지 하단에서 45px 위의 중앙 `(184, 45)`다. 머리와 몸통이 날갯짓 중에 크게 흔들리지 않도록 위치를 맞췄다. 전투 개체는 `ThunderBirdFlightPresenter`가 표시하고 마법 아이콘은 `ThunderBirdSwarm.png`를 사용한다.
+
+## 바람 정령 활공
+
+`WindSpiritHover01–04`는 0.28초, `WindSpiritGlide01–04`는 0.19초 간격으로 순환한다. `WindSpiritDescent01–04`는 하강을 시작한 고도에서 0.08 월드 단위씩 내려갈 때 바뀐다. 곡선 띠의 두꺼운 부분이 몸통 뒤에서 흐르고 하강 중에는 꼬리 쪽 띠가 몸통에 붙는다.
+
+12장은 206×256 RGBA, 200 PPU, 하단 중앙 피벗이다. 두 바람 정령 변형은 `WindSpiritFlightPresenter`에서 각자의 프레임과 간격을 사용한다. 제거가 시작되면 마지막 자세를 보여주고 기존 `Explode`가 이어진다.
+
+## 화산편 걷기와 앞발 타격
+
+`FireTadpoleIdle`은 지상 대기와 소환 통로의 자세다. `FireTadpoleWalk01–08`은 대각선의 두 발이 짚고 반대쪽 두 발이 앞으로 오가는 보행이다. 지면 이동 1.12칸마다 한 바퀴를 돈다. `FireTadpoleStomp01–04`는 피해 틱의 접촉 자세부터 0.08초씩 표시한다.
+
+13장은 288×152 RGBA, 200 PPU, 하단 중앙 피벗이다. `FireTadpole.prefab`의 `GroundedUnitPoseController`는 소환 통로에서 지면에 닿은 뒤의 이동 거리로 보행을 재생한다. 차원문 모험의 `PveFireTadpole`도 같은 자세를 쓴다. 이동 거리 1.12칸마다 보행을 한 바퀴 재생하고, 명중에서 네 공격 자세를 재생한다.
+
+## 폭풍편 걷기와 전격 타격
+
+`LightningTadpoleIdle`은 대기와 소환 통로의 자세다. `LightningTadpoleWalk01–08`은 앞발과 반대쪽 뒷발이 번갈아 지지하는 보행이며 지면 이동 1.12칸마다 반복한다. `LightningTadpoleZap01–04`는 개체별 피해 틱부터 0.08초씩 앞발 내밀기와 회수를 표시한다.
+
+13장은 224×280 RGBA, 200 PPU, 하단 중앙 피벗이다. 전격 무늬는 청색 코어 안에서 커졌다가 잦아든다. 플레이어 프리팹의 `GroundedUnitPoseController`는 소환 통로를 벗어나 착지한 뒤 보행을 재생한다. 차원문 모험의 `PveLightningTadpole`도 같은 자세를 쓴다. 이동 거리 1.12칸마다 보행을 한 바퀴 재생하고, 명중에서 네 전격 자세를 재생한다.
+
+## 전기 슬라임의 지면 이동과 타격
+
+`ElectricSlimeIdle`은 금빛 젤 몸체와 번개 돌기가 안정된 대기 자세다. `ElectricSlimeCrawl01–08`은 바닥에 붙은 채 앞부분이 늘었다가 뒷부분이 따라오고 다시 모이는 과정이다. 지면 이동 0.88칸마다 반복한다. `ElectricSlimeBump01–04`는 피해 이벤트에서 접촉 자세로 시작해 0.08초씩 반동과 회수를 보여준다.
+
+13장은 원본 `Game/spawn/lightning_slime`과 같은 128×111 RGBA, 100 PPU, 하단 중앙 피벗이다. `ElectricSlime.prefab`은 높이 0에 가까운 이동만 자세에 반영한다. 과충전 표시는 기존 효과에서 재생된다.
+
+## 화염 슬라임의 지면 이동과 타격
+
+`FireSlimeIdle`은 재 몸체와 주황색 균열을 담은 대기 자세다. `FireSlimeCrawl01–08`은 앞부분이 눌려 늘고, 뒷면이 따라와 모이는 과정으로 지면 이동 0.88칸마다 반복한다. `FireSlimeBump01–04`는 피해 틱의 접촉 자세부터 0.08초씩 반동과 회수를 보여준다.
+
+13장은 원본 `Game/spawn/fire_slime`과 같은 128×108 RGBA, 100 PPU, 하단 중앙 피벗이다. 몸의 높이와 함께 균열이 좁아지고 주황색 꼭지는 한 자세 늦게 기운다. 불 장판은 서버가 생성한 별도 개체의 위치에서 재생된다.
+
+## 나뭇잎 슬라임의 지면 이동과 타격
+
+`LeafSlimeIdle`은 오른쪽을 바라보는 녹색 젤과 크기가 다른 잎 두 장을 담는다. `LeafSlimeCrawl01–08`은 젤 몸통이 먼저 눌려 늘어나고 잎이 시간차를 두고 따라오며 0.96칸마다 반복한다. `LeafSlimeBump01–04`는 접촉 피해 틱부터 0.08초씩 눌림과 복귀를 보여준다.
+
+13장은 원본 `Game/spawn/leaf_slime`과 같은 128×108 RGBA, 100 PPU, 하단 중앙 피벗이다. 두 잎은 몸통을 따라 각기 다른 자세에서 기울어진다. 잎 장판은 생성한 지점에서 계속 재생된다.
+
+## 바위 슬라임의 지면 이동과 타격
+
+`RockSlimeIdle`은 갈색 바위 몸체, 붉은 균열 한 줄과 꼭대기 돌을 담는다. `RockSlimeCrawl01–08`은 앞쪽 면에 무게를 싣고 뒷면과 꼭대기 돌이 따라오며 0.96칸마다 반복한다. `RockSlimeBump01–04`는 피해 틱부터 0.08초씩 앞면의 접촉과 복귀를 보여준다. 원본과 같은 128×105 RGBA, 100 PPU, 하단 중앙 피벗을 사용한다.
+
+## 바람 슬라임의 지면 이동과 타격
+
+`WindSlimeIdle`은 바닥에 닿은 낮고 둥근 청록색 몸통과 짧은 바람 끝을 담는다. `WindSlimeCrawl01–08`은 둥근 두께가 뒤에서 앞으로 이어지고 꼭대기 끝이 뒤따른다. 이동 1칸마다 반복한다. `WindSlimeBump01–04`는 피해 틱부터 0.08초씩 눌림과 복귀를 표시한다. 원본과 같은 128×65 RGBA, 100 PPU, 하단 중앙 피벗을 쓴다.
+
+## 공용 물 투사체 비행
+
+`WaterShotFlight01–04`는 고정된 코끝과 이어지는 물결 꼬리를 가진 비행 자세다. 각 파일은 원본과 같은 192×61 RGBA, 100 PPU, 하단 중앙 피벗으로 등록한다. `Projectiles/WaterShot`은 투사체 수명에 맞춰 한 바퀴, 직접 시전의 `Prefabs/WaterShot`은 0.10초씩 반복한다.
+
+## 화염탄 비행
+
+`FireShotFlight01–04`는 고정된 코끝과 낮은 꼬리 안에서 주황색 열이 갑각의 뒤에서 앞으로 옮겨가는 자세다. 256×88 RGBA, 133.333333 PPU, 하단 중앙 피벗을 쓴다. 공용 `Projectiles/FireShot`은 비행 수명에 맞춰 한 번 재생한다. 직접 시전과 튜토리얼은 실제로 보이는 렌더러에서 0.10초씩 반복한다.
+
+## 폭탄 정령 본체의 비행과 투하
+
+`BombSpriteHover01–06`은 얼굴과 몸통 위치를 맞추고 공중에서 바람 꼬리와 소용돌이 끝이 이어지는 자세다. `BombSpriteRelease01–04`는 손을 열어 놓고 안으로 당겼다가 다음 폭탄을 드는 자세다. 모두 222×256 RGBA, 200 PPU, 하단 중앙 피벗이다. `AerialUnitPoseController`가 공중 자세를 0.17초씩 반복한다. 서버의 `Attack`에서 네 투하 자세를 0.08초 간격으로 보여 준 뒤 공중 자세로 돌아온다.
+
+## 토네이도의 회전
+
+`TornadoStrikeSpin01–08`은 지면에 닿는 밑끝을 고정하고 상·중단 띠의 두꺼운 면이 둘레를 감아 도는 여덟 자세다. 224×256 RGBA, 133.333333 PPU, 하단 중앙 피벗이다. `TornadoStrike`에서 자세당 0.12초씩 반복한다. 기존 0.28초 생성 연출과 반투명도를 유지하면서 토네이도에 겹치던 기본 좌우 회전을 제거했다.
+
+## 대지의 부름 발동
+
+`EarthCallAwaken01–08`은 바닥의 황토색 고리를 맞추고 양옆에서 돌이 떠올랐다 가라앉는 여덟 자세다. 256×244 RGBA, 100 PPU, 하단 중앙 피벗이다. `EarthCall`에서 0.12초 간격으로 한 번 재생하며, 중앙을 비워 꼬마돌과 이끼바위 골렘이 보인다. 카드 그림에는 기존 `EarthCall.png`를 쓴다.
+
+## 분화구 운반수의 접근과 설치
+
+`CraterCarrierWalk01–08`은 등에 멘 분화구와 몸통을 맞추고 좌우 발을 번갈아 옮기는 여덟 자세다. 192×162 RGBA, 110 PPU, 하단 중앙 피벗이다. 서버 지면에서 0.72칸 이동할 때마다 한 보행 주기를 재생한다. 설치와 회수 중에는 해당 단계의 자세를 표시하고, 다시 이동하면 보행을 처음부터 시작한다.
+
+## 덩굴 투척의 성장
+
+`VineGrowth01–06`은 뿌리를 같은 픽셀에 두고 낮은 새순에서 마디가 차례로 뻗어 솟는 여섯 자세다. 높이는 67, 101, 155, 219, 251, 243픽셀 순서로 바뀐다. 135×256 RGBA, 133.333333 PPU, 하단 중앙 피벗이다. 생성과 동시에 첫 자세를 표시하고 0.05초마다 전환한다. 덩굴은 첫 자세부터 세워져 있으며, 마지막 자세는 서버가 제거할 때까지 표시한다.
+
+## 덩굴 세계의 거대 덩굴 성장
+
+`GiantVineGrowth01–06`은 넓은 뿌리를 바닥에 두고 S자 줄기와 끝의 두 덩굴손이 솟는 여섯 자세다. 높이는 81, 120, 164, 201, 236, 250픽셀 순서로 자란다. 135×256 RGBA, 100 PPU, 하단 중앙 피벗이다. 처음부터 세워진 채 0.08초 간격으로 자라 0.40초에 완성 자세에 도달한다. 제거될 때까지 마지막 자세를 표시한다.
+
+## 덩굴 군락의 둥지 성장
+
+`VineColonyGrowth01–06`은 뿌리를 바닥에 두고 여럿의 덩굴이 위로 뻗어 둥지를 엮는 여섯 자세다. 256×220 RGBA, 133.333333 PPU, 하단 중앙 피벗이다. `VineColony`와 `PveVineColony`에서 0.09초 간격으로 재생하고 0.45초부터 마지막 둥지 모습을 유지한다.
+
+## 바람 폭발의 확산
+
+`WindBurst01–06`은 한 점의 바람이 여러 갈래로 열리고 얇은 끝부터 흩어지는 공용 자세다. 192×144 RGBA, 100 PPU, 하단 중앙 피벗이다. `WindExplode`는 0.037초 슬롯에서 첫 네 자세를 2·4·5·3슬롯씩 유지해 밀치는 동안 퍼진다. `BombSpriteExplosion`은 착탄부터 0.09초당 한 자세씩 진행한다.

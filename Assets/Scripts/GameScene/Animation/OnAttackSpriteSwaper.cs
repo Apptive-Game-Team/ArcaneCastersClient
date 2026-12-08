@@ -4,8 +4,10 @@ using UnityEngine;
 
 namespace GameScene.Animation
 {
-    public class OnAttackSpriteSwapper: MonoBehaviour
+    public class OnAttackSpriteSwapper: MonoBehaviour, IAttackPose
     {
+        public bool HasAttackPose => spriteRenderer != null && onAttackSprite != null;
+
         
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private Sprite onAttackSprite;
