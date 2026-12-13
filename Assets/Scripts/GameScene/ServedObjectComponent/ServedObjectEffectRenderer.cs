@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GameScene.Dto;
 using Global;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +21,8 @@ namespace GameScene.ServedObjectComponent
         private readonly List<GameObject> effectInstances = new List<GameObject>();
         private readonly List<string> activeEffects = new List<string>();
 
+        private BubbleLayerRings bubbleRings;
+
         public ServedObjectEffectRenderer(
             Func<string, Transform> effectParentProvider,
             Func<float> objectSizeProvider,
@@ -36,29 +39,23 @@ namespace GameScene.ServedObjectComponent
             this.scaleMax = scaleMax;
         }
 
-        public void SetEffects(List<string> effects)
+        public void SetEffects(List<string> effects, List<Gauge> gauges)
         {
             List<string> normalizedEffects = NormalizeEffects(effects);
-            if (AreSameEffects(activeEffects, normalizedEffects))
+            if (!AreSameEffects(activeEffects, normalizedEffects))
             {
-                return;
-            }
-
-            ClearEffects();
-            activeEffects.AddRange(normalizedEffects);
-
-            HashSet<string> spawnedResourceNames = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string effect in activeEffects)
-            {
-                string resourceName = effect;
-                if (spawnedResourceNames.Add(resourceName))
+                ClearEffects();
+                activeEffects.AddRange(normalizedEffects);
+                foreach (string effect in activeEffects)
                 {
-                    SpawnEffect(effect, resourceName);
+                    SpawnEffect(effect);
                 }
             }
+
+            if (bubbleRings != null) bubbleRings.UpdateLayers(gauges);
         }
 
-        private void SpawnEffect(string effect, string resourceName)
+        private void SpawnEffect(string effect)
         {
             // Knockback is presented by the authoritative position update, not a status decal.
             if (effect == "Knockback") return;
@@ -71,10 +68,10 @@ namespace GameScene.ServedObjectComponent
                 return;
             }
 
-            GameObject effectPrefab = Resources.Load<GameObject>($"Prefabs/Effects/{resourceName}");
+            GameObject effectPrefab = Resources.Load<GameObject>($"Prefabs/Effects/{effect}");
             if (effectPrefab == null)
             {
-                WDebug.LogWarning($"Effect prefab '{resourceName}' for '{effect}' not found.");
+                WDebug.LogWarning($"Effect prefab '{effect}' not found.");
                 return;
             }
 
@@ -90,7 +87,14 @@ namespace GameScene.ServedObjectComponent
             effectInstance.transform.localPosition = Vector3.zero;
             effectInstance.transform.localRotation = Quaternion.identity;
             ApplyEffectScale(effectInstance.transform);
-            ApplyEffectAlpha(effectInstance);
+            if (effect == "Bubble")
+            {
+                bubbleRings = BubbleLayerRings.Attach(effectInstance.GetComponentInChildren<Image>(true));
+            }
+            else
+            {
+                ApplyEffectAlpha(effectInstance);
+            }
             effectInstances.Add(effectInstance);
         }
 
@@ -104,6 +108,7 @@ namespace GameScene.ServedObjectComponent
                 }
             }
 
+            bubbleRings = null;
             effectInstances.Clear();
             activeEffects.Clear();
         }

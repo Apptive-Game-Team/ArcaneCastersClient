@@ -205,7 +205,7 @@ namespace GameScene.ServedObjectComponent
             // Face the camera, not world forward: PopupBookVisualPresenter billboards world-space
             // canvases every LateUpdate, so forcing identity here fought it in undefined order.
             Quaternion facing = GetFacingRotation();
-            transform.position = servedObject.GetSpeechBubbleAnchorWorldPosition(verticalOffset);
+            transform.position = servedObject.GaugeAnchor(verticalOffset);
             transform.rotation = facing;
 
             if (canvasRectTransform == null)
