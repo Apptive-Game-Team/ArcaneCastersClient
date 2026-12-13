@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000013
-    m_Localized: "The totem heals only the allied unit carrying it for up to 100 HP each second. It lasts 1 minute. Its battery starts at 180 and recharges by 50 per second, up to 600. While no unit carries it, it only charges."
+    m_Localized: "For 1 minute, the totem heals only the allied unit carrying it for up to 100 HP each second. When no unit carries it, the totem only recharges. The green bar shows the remaining charge."
     m_Metadata:
       m_Items: []
   - m_Id: 1000014
@@ -148,7 +148,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000030
-    m_Localized: "Plants a tree that lasts 1 minute. Each second, it heals the nearby allied unit with the lowest percentage of health for up to 100 HP. Its battery starts at 180 and recharges by 50 per second, up to 600."
+    m_Localized: "For 1 minute, the tree heals the nearby allied unit with the lowest health percentage for up to 100 HP each second. The battery recharges every second. The green bar shows the remaining charge."
     m_Metadata:
       m_Items: []
   - m_Id: 1000031
