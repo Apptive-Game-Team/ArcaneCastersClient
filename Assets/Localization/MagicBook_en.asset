@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000013
-    m_Localized: "Places a healing totem that heals your own units, buildings and base within its reach at regular intervals, flying units included. If it is placed on top of a friendly unit it follows that unit, and it fades after a while."
+    m_Localized: "The totem heals only the allied unit carrying it for up to 100 HP each second. It lasts 1 minute. Its battery starts at 180 and recharges by 50 per second, up to 600. While no unit carries it, it only charges."
     m_Metadata:
       m_Items: []
   - m_Id: 1000014
@@ -148,7 +148,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000030
-    m_Localized: "Plants a World Tree sapling that heals your ground units, buildings and base standing close to it at regular intervals. It withers after a while, and enemies can destroy it sooner."
+    m_Localized: "Plants a tree that lasts 1 minute. Each second, it heals the nearby allied unit with the lowest percentage of health for up to 100 HP. Its battery starts at 180 and recharges by 50 per second, up to 600."
     m_Metadata:
       m_Items: []
   - m_Id: 1000031
@@ -223,7 +223,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000048
-    m_Localized: "Builds a bubble generator that wraps the nearest ally in reach in a bubble that blocks the next hit it takes. It skips allies that already have a bubble, never attacks, and fades after a while."
+    m_Localized: "Shields nearby allies with up to 3 layers of bubbles. Each layer blocks one hit and then pops."
     m_Metadata:
       m_Items: []
   - m_Id: 1000049
@@ -308,9 +308,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000051
-    m_Localized: Places a trap that arms when an enemy walks into its area, then
-      after a short delay stuns every enemy still in the area. It is used up once
-      it goes off and deals no damage.
+    m_Localized: "Only enemy units trigger this trap. After a short delay, it stuns enemies still in range and disappears without dealing damage."
     m_Metadata:
       m_Items: []
   - m_Id: 1000052
@@ -371,8 +369,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000062
-    m_Localized: Builds a nest that periodically summons seed spirits. The spirits
-      attack ground enemies in melee.
+    m_Localized: "Builds a nest that summons seed spirits every 4 seconds. They attack ground enemies in melee."
     m_Metadata:
       m_Items: []
   - m_Id: 1000063
@@ -639,8 +636,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507578
-    m_Localized: Periodically heals nearby allies. Follows an allied unit if placed
-      on it.
+    m_Localized: "Heals only the allied unit carrying the totem each second. When unclaimed, the totem only charges its battery."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507579
@@ -724,7 +720,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507597
-    m_Localized: Plants a tree that periodically heals nearby ground allies and buildings.
+    m_Localized: "Each second, the tree uses its battery to heal the nearby allied unit with the lowest health percentage."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507598
@@ -795,8 +791,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507612
-    m_Localized: Builds a generator that shields nearby allies with bubbles that
-      block the next hit.
+    m_Localized: "Shields nearby allies with up to 3 layers of bubbles. Each layer blocks one hit."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507613
@@ -833,8 +828,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507620
-    m_Localized: Builds a nest that keeps summoning seed spirits that attack on
-      the ground.
+    m_Localized: "Summons seed spirits every 4 seconds to attack ground enemies in melee."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507621
@@ -861,8 +855,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507626
-    m_Localized: Places a single-use trap that stuns nearby enemies shortly after
-      an enemy approaches.
+    m_Localized: "Places a single-use trap that stuns nearby enemies shortly after an enemy unit approaches."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507627
