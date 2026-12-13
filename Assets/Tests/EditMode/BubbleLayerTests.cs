@@ -12,6 +12,46 @@ namespace WordOnline.Tests
     public class BubbleLayerTests
     {
         [Test]
+        public void OnlyBlockedHitsPopTheOuterLayerAndTheLastBurstSurvivesRemoval()
+        {
+            var hit = Newtonsoft.Json.JsonConvert.DeserializeObject<GameScene.Dto.Event.GameEvent>(
+                @"{""type"":""bubblePop"",""actorId"":42,""targetId"":0}");
+            Assert.AreEqual(42, ((GameScene.Dto.Event.BubblePopEvent)hit).actorId);
+            var owner = new GameObject("Bubble target");
+            try
+            {
+                var type = Type.GetType("GameScene.ServedObjectComponent.ServedObjectEffectRenderer, Assembly-CSharp", true);
+                var renderer = Activator.CreateInstance(type,
+                    new Func<string, Transform>(_ => owner.transform), new Func<float>(() => 1f), 1f, 1f, 1f, 1f);
+                var effects = new List<string> { "Bubble" };
+                var gauge = new Gauge { category = "BUBBLE_LAYERS", maxValue = 3, value = 3 };
+                var args = new object[] { effects, new List<Gauge> { gauge } };
+                var set = type.GetMethod("SetEffects");
+                var pop = type.GetMethod("PopBubble");
+                set.Invoke(renderer, args);
+                var fill = owner.GetComponentInChildren<Image>();
+                int Bursts() => owner.GetComponentsInChildren<Graphic>()
+                    .Count(component => component.GetType().Name == "BubbleBurst");
+                gauge.value = 2;
+                set.Invoke(renderer, args);
+                Assert.AreEqual(0, Bursts());
+                float before = fill.rectTransform.localScale.x;
+                pop.Invoke(renderer, null);
+                Assert.Less(fill.rectTransform.localScale.x, before);
+                Assert.AreEqual(1, Bursts());
+                pop.Invoke(renderer, null);
+                pop.Invoke(renderer, null);
+                Assert.AreEqual(0f, fill.rectTransform.localScale.x);
+                Object.DestroyImmediate(owner.transform.GetChild(0).gameObject);
+                Assert.AreEqual(2, Bursts());
+            }
+            finally
+            {
+                Object.DestroyImmediate(owner);
+            }
+        }
+
+        [Test]
         public void LayerChangesReuseOneTranslucentFillAndResetOnReapplication()
         {
             var owner = new GameObject("Bubble target");

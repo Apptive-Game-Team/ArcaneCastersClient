@@ -55,6 +55,11 @@ namespace GameScene.ServedObjectComponent
             if (bubbleRings != null) bubbleRings.UpdateLayers(gauges);
         }
 
+        public void PopBubble()
+        {
+            if (bubbleRings != null) bubbleRings.Pop(effectParentProvider("Bubble"));
+        }
+
         private void SpawnEffect(string effect)
         {
             // Knockback is presented by the authoritative position update, not a status decal.

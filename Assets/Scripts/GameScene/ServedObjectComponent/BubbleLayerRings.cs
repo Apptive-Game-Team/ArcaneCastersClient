@@ -10,7 +10,7 @@ namespace GameScene.ServedObjectComponent
     public sealed class BubbleLayerRings : MaskableGraphic
     {
         // The silhouette follows the facets of Assets/Art/Images/Effect/Bubble.png.
-        private static readonly Vector2[] Rim =
+        internal static readonly Vector2[] Rim =
         {
             new(0.03f, 0.50f), new(0.31f, 0.34f), new(0.50f, 0.07f),
             new(0.49f, -0.09f), new(0.41f, -0.33f), new(0.05f, -0.50f),
@@ -18,7 +18,17 @@ namespace GameScene.ServedObjectComponent
             new(-0.26f, 0.39f)
         };
 
-        private int layerCount = 1;
+        private int layerCount;
+        private RectTransform fillRect;
+
+        private static float ScaleFor(int count) => 1f - (3 - count) * 0.10f;
+
+        public void Pop(Transform owner)
+        {
+            if (layerCount == 0 || owner == null) return;
+            BubbleBurst.Play(owner, this);
+            SetCount(layerCount - 1);
+        }
 
         public static BubbleLayerRings Attach(Image fill)
         {
@@ -26,6 +36,7 @@ namespace GameScene.ServedObjectComponent
             child.SetActive(false);
             child.layer = fill.gameObject.layer;
             var rings = child.AddComponent<BubbleLayerRings>();
+            rings.fillRect = fill.rectTransform;
             rings.useLegacyMeshGeneration = false;
             rings.raycastTarget = false;
             RectTransform rect = rings.rectTransform;
@@ -52,8 +63,17 @@ namespace GameScene.ServedObjectComponent
                 }
             }
 
+            SetCount(count);
+        }
+
+        private void SetCount(int count)
+        {
             if (layerCount == count) return;
             layerCount = count;
+            // Keep the centre fixed as the bottom-pivoted fill contracts.
+            float scale = count == 0 ? 0f : ScaleFor(count);
+            fillRect.localScale = new Vector3(scale, scale, 1f);
+            fillRect.anchoredPosition = Vector2.up * (fillRect.rect.height * (1f - scale) * 0.5f);
             SetVerticesDirty();
         }
 
@@ -64,11 +84,9 @@ namespace GameScene.ServedObjectComponent
             float diameter = Mathf.Min(rect.width, rect.height);
             for (int i = 0; i < layerCount; i++)
             {
-                float scale = 1f - i * 0.11f;
-                DrawRim(mesh, rect.center, diameter * (scale - 0.03f), diameter * (scale + 0.03f),
-                    new Color32(15, 95, 161, 210));
-                DrawRim(mesh, rect.center, diameter * (scale - 0.022f), diameter * (scale + 0.012f),
-                    new Color32(182, 250, 255, 255));
+                float scale = ScaleFor(i + 1) / ScaleFor(layerCount);
+                DrawRim(mesh, rect.center, diameter * (scale - 0.012f), diameter * (scale + 0.012f),
+                    new Color32(128, 212, 240, 155));
             }
         }
 

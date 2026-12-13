@@ -223,6 +223,8 @@ namespace GameScene.ServedObjectComponent
             _effectRenderer.SetEffects(updatedObjectDto.effects, updatedObjectDto.gauges);
         }
 
+        internal void PopBubble() => _effectRenderer?.PopBubble();
+
         private void UpdateActiveEffects(List<string> effects)
         {
             pendingEffects.Clear();
