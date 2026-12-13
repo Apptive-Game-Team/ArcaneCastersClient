@@ -203,13 +203,7 @@ namespace GameScene.ServedObjectComponent
             carriedTotem?.SetCarrier(carrierId);
         }
 
-        internal Vector3 GaugeAnchor(float offset)
-        {
-            var carrier = carriedTotem?.Carrier;
-            return carrier != null
-                ? carrier.GetSpeechBubbleAnchorWorldPosition(offset + 0.22f)
-                : GetSpeechBubbleAnchorWorldPosition(offset);
-        }
+        internal bool IsCarried => carriedTotem?.Carrier != null;
 
         public void UpdateObject(UpdatedObjectDto updatedObjectDto)
         {
