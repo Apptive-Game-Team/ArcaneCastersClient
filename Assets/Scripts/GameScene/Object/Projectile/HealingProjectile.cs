@@ -13,6 +13,13 @@ namespace GameScene.Object.Projectile
         private PresentationWorld world;
         private LineRenderer edge;
         private LineRenderer core;
+        private static Material glowMaterial;
+        private static Sprite sparkle;
+        private static readonly int MainTexture = Shader.PropertyToID("_MainTex");
+        private static readonly int Sweep = Shader.PropertyToID("_Sweep");
+        private SpriteRenderer lightLayer;
+        private SpriteRenderer[] sparks;
+        private MaterialPropertyBlock properties;
         private float startedAt;
         private float duration;
 
@@ -34,22 +41,24 @@ namespace GameScene.Object.Projectile
             effect.target = target;
             effect.startedAt = Time.time;
             effect.duration = dto.duration;
-            bool beam = dto.type == TreeHeal;
-            effect.edge = effect.CreateLine("Edge", beam ? 17 : 32, !beam, 12);
-            effect.core = effect.CreateLine("Core", beam ? 17 : 32, !beam, 13);
+            if (dto.type == TreeHeal)
+            {
+                effect.edge = effect.CreateLine("Edge", 12);
+                effect.core = effect.CreateLine("Core", 13);
+            }
+            else effect.CreateLight();
             effect.LateUpdate();
             Destroy(root, dto.duration);
         }
 
-        private LineRenderer CreateLine(string label, int count, bool loop, int order)
+        private LineRenderer CreateLine(string label, int order)
         {
             var child = new GameObject(label);
             child.transform.SetParent(transform, false);
             var line = child.AddComponent<LineRenderer>();
             if (lineMaterial == null) lineMaterial = new Material(Shader.Find("Sprites/Default"));
             line.sharedMaterial = lineMaterial;
-            line.positionCount = count;
-            line.loop = loop;
+            line.positionCount = 17;
             line.numCapVertices = 4;
             line.sortingOrder = order;
             return line;
@@ -66,7 +75,7 @@ namespace GameScene.Object.Projectile
             float progress = Mathf.Clamp01((Time.time - startedAt) / duration);
             Vector3 body = target.GetEdgeWorldPositionTowards(target.transform.position, 0f);
             Vector3 up = ProjectileUtil.GetScreenUp(world);
-            if (edge.loop)
+            if (lightLayer != null)
             {
                 DrawPulse(body, up, progress);
                 return;
@@ -86,19 +95,82 @@ namespace GameScene.Object.Projectile
 
         private void DrawPulse(Vector3 body, Vector3 up, float progress)
         {
+            var sprite = target.BodySprite;
+            if (sprite == null || sprite.sprite == null || !sprite.enabled)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            // 몸체의 애니메이션과 좌우 반전을 그대로 따르고 피격 색상은 건드리지 않는다.
+            lightLayer.sprite = sprite.sprite;
+            lightLayer.flipX = sprite.flipX;
+            lightLayer.flipY = sprite.flipY;
+            lightLayer.transform.SetPositionAndRotation(sprite.transform.position, sprite.transform.rotation);
+            lightLayer.transform.localScale = sprite.transform.lossyScale;
+            lightLayer.sortingLayerID = sprite.sortingLayerID;
+            lightLayer.sortingOrder = sprite.sortingOrder + 1;
+            var bounds = sprite.sprite.bounds;
+            properties.SetTexture(MainTexture, sprite.sprite.texture);
+            properties.SetVector(Sweep, new Vector4(bounds.min.y, 1f / bounds.size.y, progress, 0));
+            lightLayer.SetPropertyBlock(properties);
+
             var camera = world != null ? world.Camera : Camera.main;
             var right = camera != null ? camera.transform.right : Vector3.right;
-            var sprite = target.BodySprite;
-            float size = sprite != null ? Mathf.Clamp(sprite.bounds.extents.x, .32f, 1.1f) : .45f;
-            float phase = Mathf.Repeat(progress * 2f, 1f);
-            float radius = size * (.9f + phase * .65f);
-            var center = body + up * ((phase - .5f) * size * 1.6f);
-            for (int i = 0; i < edge.positionCount; i++)
+            float width = Mathf.Clamp(sprite.bounds.extents.x, .32f, 1.1f);
+            float height = Mathf.Abs(bounds.extents.y * sprite.transform.lossyScale.y);
+            for (int i = 0; i < sparks.Length; i++)
             {
-                float angle = 2f * Mathf.PI * i / edge.positionCount;
-                SetPoint(i, center + (right * Mathf.Cos(angle) + up * (.42f * Mathf.Sin(angle))) * radius);
+                var spark = sparks[i];
+                float t = Mathf.Clamp01((progress - i * .044f) / .69f);
+                float shine = Mathf.Sin(t * Mathf.PI);
+                float x = Mathf.Sin(i * 2.4f + .4f) * (.66f + .55f * t);
+                float y = -.83f + t * (1.55f + .22f * (i % 3));
+                spark.transform.position = body + right * (x * width) + up * (y * height);
+                if (camera != null) spark.transform.rotation = camera.transform.rotation;
+                spark.transform.localScale = Vector3.one * (shine * (.17f + .045f * (i % 3)));
+                spark.color = new Color(.88f, 1f, .53f, shine);
             }
-            Style(.095f, Mathf.Sin(phase * Mathf.PI));
+        }
+
+        private void CreateLight()
+        {
+            if (glowMaterial == null) glowMaterial = new Material(Resources.Load<Shader>("Materials/HealingLight"));
+            properties = new MaterialPropertyBlock();
+            lightLayer = CreateSprite("Light");
+            lightLayer.sharedMaterial = glowMaterial;
+            if (sparkle == null) sparkle = CreateSparkle();
+            sparks = new SpriteRenderer[8];
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                sparks[i] = CreateSprite("Spark");
+                sparks[i].sprite = sparkle;
+                sparks[i].sortingOrder = 13;
+            }
+        }
+
+        private SpriteRenderer CreateSprite(string label)
+        {
+            var child = new GameObject(label);
+            child.transform.SetParent(transform, false);
+            return child.AddComponent<SpriteRenderer>();
+        }
+
+        private static Sprite CreateSparkle()
+        {
+            const int size = 32;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float u = (x + .5f) / size * 2f - 1f;
+                float v = (y + .5f) / size * 2f - 1f;
+                float cross = Mathf.Abs(u) + Mathf.Abs(v) + 7f * Mathf.Abs(u * v);
+                float alpha = Mathf.Clamp01((.94f - cross) * 4f) + .36f * Mathf.Exp(-5f * (u * u + v * v));
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(alpha)));
+            }
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, size, 0, SpriteMeshType.FullRect);
         }
 
         private void SetPoint(int index, Vector3 point)

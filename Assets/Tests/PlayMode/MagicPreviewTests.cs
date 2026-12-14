@@ -124,14 +124,16 @@ namespace WordOnline.Tests
             }";
             apply.Invoke(null, new[] { decode.Invoke(null, new object[] { frame }), null, world });
             var beam = world.transform.Find("PresentationContent/LifeTreeHeal/Core").GetComponent<LineRenderer>();
-            var pulse = world.transform.Find("PresentationContent/HealingTotemHeal/Core").GetComponent<LineRenderer>();
+            var pulse = world.transform.Find("PresentationContent/HealingTotemHeal/Light").GetComponent<SpriteRenderer>();
             var target = (Component)world.GetType().GetMethod("FindById").Invoke(world, new object[] { 3 });
             target.transform.position += Vector3.right;
             yield return null;
-            Assert.IsTrue(pulse.loop);
+            Assert.IsNull(pulse.transform.parent.GetComponentInChildren<LineRenderer>());
+            Assert.IsTrue(pulse.sharedMaterial.shader.isSupported);
+            Assert.Greater(pulse.transform.parent.GetComponentsInChildren<SpriteRenderer>().Length, 1);
             Assert.IsFalse(beam.loop);
             Assert.AreEqual(target.transform.position.x, beam.GetPosition(beam.positionCount - 1).x, .15f);
-            Assert.AreEqual(target.transform.position.x, (pulse.GetPosition(0).x + pulse.GetPosition(pulse.positionCount / 2).x) / 2f, .15f);
+            Assert.AreEqual(target.transform.position.x, pulse.bounds.center.x, .15f);
 
             world.GetType().GetMethod("Unregister").Invoke(world, new object[] { 3 });
             yield return null;
