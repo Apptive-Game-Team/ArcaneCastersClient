@@ -8,6 +8,7 @@ namespace GameScene.Dto
     public class SnapshotObjectDto
     {
         public int id;
+        public int? carrierId;
         public string prefab;
         public float x;
         public float y;

@@ -17,8 +17,12 @@ namespace GameScene.ServedObjectComponent
     /// category arrives. See <see cref="ApplyDataVisibility"/>.
     /// </para>
     /// </summary>
+    // Read the carried sprite after ServedObject has mirrored its pose in LateUpdate.
+    [DefaultExecutionOrder(100)]
     public class ServedObjectGaugeBar : MonoBehaviour
     {
+        private const float CarriedWidthScale = 0.55f;
+        private const float CarriedOffsetScale = 0.24f;
         private const string HpCategory = "HP";
         private const float FallbackCanvasWidth = 100f;
         private const float FallbackCanvasHeight = 20f;
@@ -205,7 +209,9 @@ namespace GameScene.ServedObjectComponent
             // Face the camera, not world forward: PopupBookVisualPresenter billboards world-space
             // canvases every LateUpdate, so forcing identity here fought it in undefined order.
             Quaternion facing = GetFacingRotation();
-            transform.position = servedObject.GetSpeechBubbleAnchorWorldPosition(verticalOffset);
+            bool carried = servedObject.IsCarried;
+            float offset = carried ? verticalOffset * CarriedOffsetScale : verticalOffset;
+            transform.position = servedObject.GetSpeechBubbleAnchorWorldPosition(offset);
             transform.rotation = facing;
 
             if (canvasRectTransform == null)
@@ -220,7 +226,7 @@ namespace GameScene.ServedObjectComponent
             Vector2 canvasSize = canvasRectTransform.rect.size;
             float canvasWidth = canvasSize.x > 0f ? canvasSize.x : FallbackCanvasWidth;
             float canvasHeight = canvasSize.y > 0f ? canvasSize.y : FallbackCanvasHeight;
-            float desiredWorldWidth = GetDesiredWorldWidth();
+            float desiredWorldWidth = GetDesiredWorldWidth() * (carried ? CarriedWidthScale : 1f);
             float desiredWorldHeight = desiredWorldWidth * canvasHeight / canvasWidth;
             Vector3 parentScale = transform.lossyScale;
 

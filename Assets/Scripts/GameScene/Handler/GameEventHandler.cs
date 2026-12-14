@@ -41,6 +41,10 @@ namespace GameScene.Handler
                 {
                     HandleHit(hit, world);
                 }
+                else if (gameEvent is BubblePopEvent pop)
+                {
+                    PresentationWorld.Find(pop.actorId, world)?.PopBubble();
+                }
                 else if (gameEvent is ShockEvent shock)
                 {
                     HandleShock(shock, world);

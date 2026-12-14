@@ -61,6 +61,11 @@ namespace GameScene.ServedObjectComponent
             }
         }
         private Camera _cachedCamera;
+        private CarriedTotem carriedTotem;
+        internal SpriteRenderer BodySprite
+        {
+            get { EnsureSpriteRenderer(); return _spriteRenderer; }
+        }
         private SpriteRenderer damageRenderer;
         private float lastDamageFlash = float.NegativeInfinity;
         private float damageFlashUntil;
@@ -171,11 +176,13 @@ namespace GameScene.ServedObjectComponent
 
         private void OnDisable()
         {
+            carriedTotem?.Restore();
             OnGaugeChanged -= HandleDamageEffect;
         }
 
         private void LateUpdate()
         {
+            carriedTotem?.Follow();
             UpdateTeamIndicatorPosition();
             if (damageFlashing && Time.time >= damageFlashUntil)
             {
@@ -189,8 +196,18 @@ namespace GameScene.ServedObjectComponent
             return master;
         }
         
+        internal void SetCarrier(int? carrierId)
+        {
+            if (carrierId.HasValue && carriedTotem == null && BodySprite != null)
+                carriedTotem = new CarriedTotem(this);
+            carriedTotem?.SetCarrier(carrierId);
+        }
+
+        internal bool IsCarried => carriedTotem?.Carrier != null;
+
         public void UpdateObject(UpdatedObjectDto updatedObjectDto)
         {
+            SetCarrier(updatedObjectDto.carrierId);
             UpdateMasterIfNeeded(updatedObjectDto.master);
             _positionUpdater?.UpdatePosition(updatedObjectDto);
 
@@ -203,8 +220,10 @@ namespace GameScene.ServedObjectComponent
                 OnServerPositionUpdated?.Invoke(updatedObjectDto.position);
             }
             EnsureEffectRenderer();
-            _effectRenderer.SetEffects(updatedObjectDto.effects);
+            _effectRenderer.SetEffects(updatedObjectDto.effects, updatedObjectDto.gauges);
         }
+
+        internal void PopBubble() => _effectRenderer?.PopBubble();
 
         private void UpdateActiveEffects(List<string> effects)
         {
