@@ -791,7 +791,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507612
-    m_Localized: "Shields nearby allies with up to 3 layers of bubbles. Each layer blocks one hit."
+    m_Localized: "Stacks protective bubbles on nearby allies. Each layer blocks one hit."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507613
@@ -828,7 +828,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507620
-    m_Localized: "Summons seed spirits every 4 seconds to attack ground enemies in melee."
+    m_Localized: "Regularly summons seed spirits that attack ground enemies in melee."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507621
