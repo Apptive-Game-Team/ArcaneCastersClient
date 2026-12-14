@@ -60,16 +60,17 @@ namespace WordOnline.Tests
         }
 
         [Test]
-        public void SlamFramesShareTheOriginalContactAnchor()
+        public void SlamFramesShareTheFirstFrameContactAnchor()
         {
             var prefab = Resources.Load<GameObject>("Projectiles/BrickGolemSlam");
             var renderer = prefab.transform.Find("Fist").GetComponent<SpriteRenderer>();
             var presenter = prefab.GetComponents<MonoBehaviour>().Single(component =>
                 component.GetType().Name == "FallingFistProjectile");
-            var original = Resources.Load<Sprite>("Game/sprites/TitanFist");
+            var original = Resources.Load<Sprite>("Game/sprites/BrickGolemSlamFist01");
             Assert.AreSame(original, renderer.sprite);
             Assert.IsTrue(renderer.flipY);
             Assert.AreEqual(new Vector2(90, 0), original.pivot);
+            Assert.AreEqual(100f, original.pixelsPerUnit);
 
             var serialized = new SerializedObject(presenter);
             Assert.AreSame(renderer, serialized.FindProperty("fistRenderer").objectReferenceValue);
