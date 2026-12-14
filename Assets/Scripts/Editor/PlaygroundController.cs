@@ -89,8 +89,12 @@ namespace DevPlayground {
         // One Editor-only command seam lets Play Mode verify inputs without a live session.
         internal Func<object, IEnumerator> CastCommandOverride;
 
-        private string Side => sideDropdown.value == 0 ? "LeftPlayer" : "RightPlayer";
-        private string OtherSide => sideDropdown.value == 0 ? "RightPlayer" : "LeftPlayer";
+        private enum CasterSide { Auto, Left, Right }
+        private CasterSide Selection => (CasterSide)sideDropdown.value;
+        private string Side => Selection == CasterSide.Right ? "RightPlayer" : "LeftPlayer";
+        private string OtherSide => Selection == CasterSide.Right ? "LeftPlayer" : "RightPlayer";
+
+        internal string CastSide(float x) => Selection == CasterSide.Auto && x >= 9f ? "RightPlayer" : Side;
 
         private IEnumerator Start() {
             field = UnityEngine.Object.FindObjectOfType<FieldSelector>();
@@ -208,10 +212,11 @@ namespace DevPlayground {
             if (!valid) return;
             target = new Vector3(point.x, 0, point.z);
             aim.SetCircle(target, 0.18f, true, 16, 0f);
-            targetText.text = $"Target: X {target.x:0.0}, Z {target.z:0.0}";
+            string caster = CastSide(target.x);
+            targetText.text = $"{caster}: X {target.x:0.0}, Z {target.z:0.0}";
             if (pressed && !castPending) {
                 // Capture the spell, faction and location before starting the asynchronous request.
-                var payload = new { magicId = selectedMagic.id, master = Side,
+                var payload = new { magicId = selectedMagic.id, master = caster,
                     position = new { x = target.x, y = target.y, z = target.z } };
                 castPending = true;
                 StartCoroutine(Cast(payload));
@@ -297,8 +302,11 @@ namespace DevPlayground {
         private void RefreshImmunityLabels() {
             bool ally = Side == "LeftPlayer" ? leftImmune : rightImmune;
             bool enemy = Side == "LeftPlayer" ? rightImmune : leftImmune;
-            immuneAllyButton.GetComponentInChildren<TMP_Text>(true).text = "Ally invincible: " + (ally ? "ON" : "OFF");
-            immuneEnemyButton.GetComponentInChildren<TMP_Text>(true).text = "Enemy invincible: " + (enemy ? "ON" : "OFF");
+            bool auto = Selection == CasterSide.Auto;
+            clearAllyButton.GetComponentInChildren<TMP_Text>(true).text = auto ? "Clear left units" : "Clear ally units";
+            clearEnemyButton.GetComponentInChildren<TMP_Text>(true).text = auto ? "Clear right units" : "Clear enemy units";
+            immuneAllyButton.GetComponentInChildren<TMP_Text>(true).text = (auto ? "Left" : "Ally") + " invincible: " + (ally ? "ON" : "OFF");
+            immuneEnemyButton.GetComponentInChildren<TMP_Text>(true).text = (auto ? "Right" : "Enemy") + " invincible: " + (enemy ? "ON" : "OFF");
             immuneAllyButton.interactable = connected && !immunityPending && !closing;
             immuneEnemyButton.interactable = connected && !immunityPending && !closing;
         }

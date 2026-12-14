@@ -140,7 +140,10 @@ public static class PlaygroundValidation {
         targeting.PopulateIcons(new[] { new PlaygroundController.MagicEntry { id = 701, name = "fire_shot" } });
         host.iconContent.GetComponentsInChildren<Button>().Single().onClick.Invoke();
         Require(casts.Count == 0, "Icon selection sent a cast.");
-        fieldPointer = Camera.main.WorldToScreenPoint(new Vector3(9, 0, 5));
+        Require(host.sideDropdown.value == 0 && host.sideDropdown.options[0].text == "Auto", "Auto must be the default.");
+        Require(targeting.CastSide(8.99f) == "LeftPlayer" && targeting.CastSide(9f) == "RightPlayer",
+            "Auto changed sides at the wrong coordinate.");
+        fieldPointer = Camera.main.WorldToScreenPoint(new Vector3(8, 0, 5));
         targeting.ProcessPointer(fieldPointer, false);
         Require(host.transform.Find("Playground Aim").gameObject.activeSelf, "Aim marker is not visible.");
         Require(casts.Count == 0, "Hover or UI drag release sent a cast.");
@@ -171,13 +174,13 @@ public static class PlaygroundValidation {
         if (targetingPhase == 1) {
             targeting.ProcessPointer(fieldPointer, true);
             targeting.ProcessPointer(fieldPointer, true);
-            targetingHost.sideDropdown.value = 1;
+            targetingHost.sideDropdown.value = 2;
             targetingPhase = 2;
         } else if (targetingPhase == 2 && casts.Count == 1) {
             Require(casts[0].Value<long>("magicId") == 701 && casts[0].Value<string>("master") == "LeftPlayer",
                 "Cast did not capture the selected spell/faction.");
             var position = casts[0]["position"];
-            Require(Mathf.Abs(position.Value<float>("x") - 9) < .01f && position.Value<float>("y") == 0 &&
+            Require(Mathf.Abs(position.Value<float>("x") - 8) < .01f && position.Value<float>("y") == 0 &&
                 Mathf.Abs(position.Value<float>("z") - 5) < .01f, "Cast position does not match the ground aim.");
             Require(targetingHost.statusText.text != "Request failed (fixture)", "Pending cast fixture completed too early.");
             targeting.ProcessPointer(fieldPointer, true);
@@ -188,6 +191,10 @@ public static class PlaygroundValidation {
             targetingPhase = 4;
         } else if (targetingPhase == 4 && casts.Count == 2) {
             Require(casts[1].Value<string>("master") == "RightPlayer", "Repeated cast did not use Right faction.");
+            targetingHost.sideDropdown.value = 1;
+            Require(targeting.CastSide(16f) == "LeftPlayer", "Left override failed.");
+            targetingHost.sideDropdown.value = 0;
+            Require(targeting.CastSide(16f) == "RightPlayer", "Auto did not resume.");
             targeting.TogglePanels();
             Require(!targetingHost.magicPanel.activeSelf && !targetingHost.controlPanel.activeSelf &&
                 Camera.main.rect == new Rect(0, 0, 1, 1), "Hidden panels changed fullscreen world rendering.");
@@ -267,7 +274,7 @@ public static class PlaygroundValidation {
             var roots = scene.GetRootGameObjects();
             var controller = roots.SelectMany(root => root.GetComponentsInChildren<PlaygroundHost>(true)).Single();
             controller.statusText.text = "fire_shot: click field to cast · Esc/right-click: cancel · Tab: panels";
-            controller.targetText.text = "Target: X 9.0, Z 5.0";
+            controller.targetText.text = "RightPlayer: X 9.0, Z 5.0";
             var aimObject = new GameObject("Fixture Aim", typeof(GameScene.SkillIndicatorShapeRenderer));
             SceneManager.MoveGameObjectToScene(aimObject, scene);
             aimObject.GetComponent<GameScene.SkillIndicatorShapeRenderer>().SetCircle(new Vector3(9, 0, 5), .18f, true, 16, 0);

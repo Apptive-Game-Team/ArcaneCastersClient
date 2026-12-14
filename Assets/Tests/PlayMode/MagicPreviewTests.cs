@@ -104,6 +104,42 @@ namespace WordOnline.Tests
         }
 
         [UnityTest]
+        public IEnumerator TreeBeamAndTotemPulseFollowTheHealedUnit()
+        {
+            Create();
+            var world = CreateWorld();
+            var decode = Runtime("Global.Serialization.JsonCodec").GetMethod("Deserialize")
+                .MakeGenericMethod(Runtime("GameScene.Dto.ObjectsInfo"));
+            var apply = Runtime("GameScene.Object.PresentationFramePlayer").GetMethod("Apply");
+            const string frame = @"{
+                'create': [
+                    {'id':1,'master':'LeftPlayer','type':'LifeTree','position':{'x':3,'y':0,'z':5}},
+                    {'id':2,'master':'LeftPlayer','type':'HealingTotem','position':{'x':5,'y':0,'z':5}},
+                    {'id':3,'master':'LeftPlayer','type':'WaterSlime','position':{'x':7,'y':0,'z':5}}
+                ],
+                'projectile': [
+                    {'type':'LifeTreeHeal','duration':5,'start':{'targetType':'reference','id':1},'end':{'targetType':'reference','id':3}},
+                    {'type':'HealingTotemHeal','duration':5,'start':{'targetType':'reference','id':2},'end':{'targetType':'reference','id':3}}
+                ]
+            }";
+            apply.Invoke(null, new[] { decode.Invoke(null, new object[] { frame }), null, world });
+            var beam = world.transform.Find("PresentationContent/LifeTreeHeal/Core").GetComponent<LineRenderer>();
+            var pulse = world.transform.Find("PresentationContent/HealingTotemHeal/Core").GetComponent<LineRenderer>();
+            var target = (Component)world.GetType().GetMethod("FindById").Invoke(world, new object[] { 3 });
+            target.transform.position += Vector3.right;
+            yield return null;
+            Assert.IsTrue(pulse.loop);
+            Assert.IsFalse(beam.loop);
+            Assert.AreEqual(target.transform.position.x, beam.GetPosition(beam.positionCount - 1).x, .15f);
+            Assert.AreEqual(target.transform.position.x, (pulse.GetPosition(0).x + pulse.GetPosition(pulse.positionCount / 2).x) / 2f, .15f);
+
+            world.GetType().GetMethod("Unregister").Invoke(world, new object[] { 3 });
+            yield return null;
+            yield return null;
+            Assert.IsTrue(beam == null && pulse == null);
+        }
+
+        [UnityTest]
         public IEnumerator FireworkLaunchSelectsOnlyOneTowerFromTheSnapshot()
         {
             Create();

@@ -13,7 +13,9 @@ buttons instantiated from the existing UI prefabs. The generated scene is ignore
 regenerate it after GameScene changes rather than maintaining a copied battle scene.
 
 Both servers must explicitly enable
-PLAYGROUND_ENABLED=true. Select Left/Right and click a magic icon to select it.
+PLAYGROUND_ENABLED=true. Auto is the default. Each cast uses Left for X < 9 and Right
+for X >= 9. Choose Left or Right to override it. In Auto, clear and immunity
+controls use fixed left/right sides. Click a magic icon to select it.
 Move the pointer to aim using the ordinary ground circle, then left-click the field
 to cast at that location. Selection stays active for repeated casts; Escape or
 right-click cancels it. Tab hides/shows both overlay panels to reach the whole field.

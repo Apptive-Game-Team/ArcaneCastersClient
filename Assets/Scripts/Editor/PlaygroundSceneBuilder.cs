@@ -74,7 +74,7 @@ public static class PlaygroundSceneBuilder {
             controller.sideDropdown = dropdown.GetComponent<TMP_Dropdown>();
             controller.sideDropdown.onValueChanged = new TMP_Dropdown.DropdownEvent();
             controller.sideDropdown.ClearOptions();
-            controller.sideDropdown.AddOptions(new System.Collections.Generic.List<string> { "Left", "Right" });
+            controller.sideDropdown.AddOptions(new System.Collections.Generic.List<string> { "Auto", "Left", "Right" });
             controller.sideDropdown.value = 0;
 
             var viewport = NewRect("Magic Viewport", left.transform);
@@ -117,11 +117,11 @@ public static class PlaygroundSceneBuilder {
             image.raycastTarget = false;
             controller.iconTemplate = template;
 
-            controller.clearAllyButton = ControlButton(right.transform, "Clear ally units", -70);
-            controller.clearEnemyButton = ControlButton(right.transform, "Clear enemy units", -135);
+            controller.clearAllyButton = ControlButton(right.transform, "Clear left units", -70);
+            controller.clearEnemyButton = ControlButton(right.transform, "Clear right units", -135);
             controller.clearAllButton = ControlButton(right.transform, "Clear all units", -200);
-            controller.immuneAllyButton = ControlButton(right.transform, "Ally invincible: OFF", -265);
-            controller.immuneEnemyButton = ControlButton(right.transform, "Enemy invincible: OFF", -330);
+            controller.immuneAllyButton = ControlButton(right.transform, "Left invincible: OFF", -265);
+            controller.immuneEnemyButton = ControlButton(right.transform, "Right invincible: OFF", -330);
             controller.closeButton = ControlButton(right.transform, "Close playground", -425);
             controller.timerText = LabelFrom(template, right.transform, "Remaining Time", "05:00",
                 new Vector2(0, -18), new Vector2(270, 42), 26);
