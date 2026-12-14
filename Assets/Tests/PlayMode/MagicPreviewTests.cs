@@ -103,6 +103,60 @@ namespace WordOnline.Tests
             Assert.That((float)Field("elapsed"), Is.GreaterThanOrEqualTo(moment), "Native animations must advance with Unity time.");
         }
 
+        [Test]
+        public void HealingLightMirrorsAsymmetricSprite()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                Assert.Ignore("치유 효과를 비교하려면 그래픽 장치가 필요합니다.");
+
+            var scene = new GameObject("HealingLightMirror");
+            var camera = scene.AddComponent<Camera>();
+            camera.enabled = false;
+            camera.transform.position = new Vector3(300, 300, -10);
+            camera.orthographic = true;
+            camera.orthographicSize = .5f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            var image = RenderTexture.GetTemporary(32, 32, 16);
+            var previous = RenderTexture.active;
+            var pixels = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+            var mask = new Texture2D(2, 1, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            mask.SetPixels(new[] { Color.white, Color.clear });
+            mask.Apply();
+            var sprite = Sprite.Create(mask, new Rect(0, 0, 2, 1), Vector2.one * .5f, 2, 0, SpriteMeshType.FullRect);
+            var material = new Material(Resources.Load<Shader>("Materials/HealingLight"));
+            try
+            {
+                camera.targetTexture = image;
+                var light = new GameObject("Light").AddComponent<SpriteRenderer>();
+                light.transform.SetParent(scene.transform, false);
+                light.transform.localPosition = Vector3.forward * 10f;
+                light.sprite = sprite;
+                light.sharedMaterial = material;
+                var block = new MaterialPropertyBlock();
+                block.SetTexture("_MainTex", mask);
+                block.SetVector("_Sweep", new Vector4(-.25f, 2f, .45f, 0f));
+                light.SetPropertyBlock(block);
+                foreach (bool flipped in new[] { false, true })
+                {
+                    light.flipX = flipped;
+                    camera.Render();
+                    RenderTexture.active = image;
+                    pixels.ReadPixels(new Rect(0, 0, 32, 32), 0, 0);
+                    Assert.Greater(pixels.GetPixel(flipped ? 24 : 8, 16).g, .15f);
+                    Assert.Less(pixels.GetPixel(flipped ? 8 : 24, 16).g, .02f);
+                }
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(image);
+                foreach (var obj in new UnityEngine.Object[] { scene, material, sprite, mask, pixels })
+                    UnityEngine.Object.Destroy(obj);
+            }
+        }
+
         [UnityTest]
         public IEnumerator TreeBeamAndTotemPulseFollowTheHealedUnit()
         {

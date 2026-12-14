@@ -3,6 +3,7 @@ Shader "ArcaneCasters/HealingLight"
     Properties
     {
         [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
+        [HideInInspector] _Flip ("Flip", Vector) = (1,1,1,1)
         [PerRendererData] _Sweep ("Bottom, inverse height, progress", Vector) = (0,1,0,0)
     }
     SubShader
@@ -15,14 +16,13 @@ Shader "ArcaneCasters/HealingLight"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #include "UnityCG.cginc"
-            sampler2D _MainTex;
+            #include "UnitySprites.cginc"
             float4 _Sweep;
             struct Output { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float height : TEXCOORD1; };
             Output vert(appdata_base v)
             {
                 Output o;
-                o.pos = UnityObjectToClipPos(v.vertex);
+                o.pos = UnityObjectToClipPos(UnityFlipSprite(v.vertex.xyz, _Flip));
                 o.uv = v.texcoord.xy;
                 o.height = (v.vertex.y - _Sweep.x) * _Sweep.y;
                 return o;
