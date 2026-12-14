@@ -88,6 +88,7 @@ namespace DevPlayground {
         private SkillIndicatorShapeRenderer aim;
         // One Editor-only command seam lets Play Mode verify inputs without a live session.
         internal Func<object, IEnumerator> CastCommandOverride;
+        internal bool CastPending => castPending;
 
         private enum CasterSide { Auto, Left, Right }
         private CasterSide Selection => (CasterSide)sideDropdown.value;

@@ -164,7 +164,8 @@ public static class PlaygroundValidation {
 
     private static IEnumerator RecordCast(object payload) {
         casts.Add(JObject.FromObject(payload));
-        yield return new WaitForSeconds(0.2f);
+        // 느린 에디터 프레임에서도 중복 요청 검사를 마칠 때까지 첫 요청을 보류한다.
+        while (targetingPhase < 3) yield return null;
         // A failed command coroutine must still release the pending guard.
         targetingHost.statusText.text = "Request failed (fixture)";
     }
@@ -186,15 +187,19 @@ public static class PlaygroundValidation {
             targeting.ProcessPointer(fieldPointer, true);
             Require(casts.Count == 1, "Overlapping cast was accepted.");
             targetingPhase = 3;
-        } else if (targetingPhase == 3 && targetingHost.statusText.text == "Request failed (fixture)") {
+        } else if (targetingPhase == 3 && !targeting.CastPending && targetingHost.statusText.text == "Request failed (fixture)") {
             targeting.ProcessPointer(fieldPointer, true);
             targetingPhase = 4;
-        } else if (targetingPhase == 4 && casts.Count == 2) {
+        } else if (targetingPhase == 4 && casts.Count == 2 && !targeting.CastPending) {
             Require(casts[1].Value<string>("master") == "RightPlayer", "Repeated cast did not use Right faction.");
             targetingHost.sideDropdown.value = 1;
             Require(targeting.CastSide(16f) == "LeftPlayer", "Left override failed.");
             targetingHost.sideDropdown.value = 0;
-            Require(targeting.CastSide(16f) == "RightPlayer", "Auto did not resume.");
+            fieldPointer = Camera.main.WorldToScreenPoint(new Vector3(10, 0, 5));
+            targeting.ProcessPointer(fieldPointer, true);
+            targetingPhase = 5;
+        } else if (targetingPhase == 5 && casts.Count == 3) {
+            Require(casts[2].Value<string>("master") == "RightPlayer", "Auto did not resume on the right half.");
             targeting.TogglePanels();
             Require(!targetingHost.magicPanel.activeSelf && !targetingHost.controlPanel.activeSelf &&
                 Camera.main.rect == new Rect(0, 0, 1, 1), "Hidden panels changed fullscreen world rendering.");
@@ -202,9 +207,9 @@ public static class PlaygroundValidation {
             Require(targetingHost.magicPanel.activeSelf && targetingHost.controlPanel.activeSelf, "Panels did not return.");
             targeting.CancelSelection();
             targeting.ProcessPointer(fieldPointer, true);
-            Require(casts.Count == 2 && !targetingHost.transform.Find("Playground Aim").gameObject.activeSelf,
+            Require(casts.Count == 3 && !targetingHost.transform.Find("Playground Aim").gameObject.activeSelf,
                 "Cancelled selection still aims or casts.");
-            Debug.Log("PLAYGROUND_TARGETING_PASS: icon selection, camera raycast/payload, UI/capture/bounds, pending failure recovery, Right faction, panels and cancellation verified.");
+            Debug.Log("PLAYGROUND_TARGETING_PASS: icon selection, camera raycast/payload, UI/capture/bounds, pending failure recovery, Auto/Left/Right factions, panels and cancellation verified.");
             FinishPlayMode();
         }
     }
