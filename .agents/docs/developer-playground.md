@@ -13,7 +13,9 @@ buttons instantiated from the existing UI prefabs. The generated scene is ignore
 regenerate it after GameScene changes rather than maintaining a copied battle scene.
 
 Both servers must explicitly enable
-PLAYGROUND_ENABLED=true. Select Left/Right and click a magic icon to select it.
+PLAYGROUND_ENABLED=true. Auto is the default. Each cast uses Left for X < 9 and Right
+for X >= 9. Choose Left or Right to override it. In Auto, clear and immunity
+controls use fixed left/right sides. Click a magic icon to select it.
 Move the pointer to aim using the ordinary ground circle, then left-click the field
 to cast at that location. Selection stays active for repeated casts; Escape or
 right-click cancels it. Tab hides/shows both overlay panels to reach the whole field.
@@ -53,6 +55,9 @@ return flow in Play Mode using a local identity fixture, with HTTP requests supp
 ValidatePlayMode also verifies icon selection, actual camera/ground projection,
 captured coordinates/faction, UI and field bounds, pending-command recovery, repeated
 casts, cancellation and panel visibility using a no-HTTP command fixture.
+In CheckTargeting, hold the first command until the overlap check runs. A
+fixed 0.2 s delay expired before the next Editor update on a fresh import,
+causing "Pending cast fixture completed too early" before the assertion.
 The AdminScene button is an EditorOnly prefab instance with no playground script
 reference; its listener is installed by the Editor bridge. Scene processing also
 removes it during builds, so the entry UI cannot ship in ordinary players.

@@ -75,7 +75,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000013
-    m_Localized: "For 1 minute, the totem heals only the allied unit carrying it for up to 100 HP each second. When no unit carries it, the totem only recharges. The green bar shows the remaining charge."
+    m_Localized: The totem heals only the ally carrying it. It stops recharging for
+      one second when the carrier attacks or takes damage, but can still heal with
+      stored energy. The green bar shows the remaining charge.
     m_Metadata:
       m_Items: []
   - m_Id: 1000014
@@ -148,7 +150,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000030
-    m_Localized: "For 1 minute, the tree heals the nearby allied unit with the lowest health percentage for up to 100 HP each second. The battery recharges every second. The green bar shows the remaining charge."
+    m_Localized: The tree uses stored energy to heal the nearby allied unit with
+      the lowest health percentage. The beam marks the target. The battery recharges
+      even during combat. The green bar shows the remaining charge.
     m_Metadata:
       m_Items: []
   - m_Id: 1000031
@@ -178,7 +182,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000037
-    m_Localized: "Fires a will-o'-wisp along the ground that takes control of the first enemy unit it touches, which then fights for you for good. Bases and some buildings cannot be taken over, and the wisp flies on past them."
+    m_Localized: Fires a short-range wisp. The first enemy unit it touches permanently
+      joins your side. It passes through bases and buildings it cannot convert.
     m_Metadata:
       m_Items: []
   - m_Id: 1000038
@@ -636,7 +641,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507578
-    m_Localized: "Heals only the allied unit carrying the totem each second. When unclaimed, the totem only charges its battery."
+    m_Localized: Heals only the ally carrying the totem. Attacking or taking damage
+      briefly pauses charging.
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507579
@@ -724,8 +730,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507598
-    m_Localized: Fires a wisp that permanently converts the first enemy unit it touches
-      to your side.
+    m_Localized: Fires a short-range wisp that permanently converts the first enemy
+      unit it touches to your side.
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507599

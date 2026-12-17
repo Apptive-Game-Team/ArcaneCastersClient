@@ -48,6 +48,12 @@ namespace GameScene.Object
                 return;
             }
 
+            if (HealingProjectile.Supports(dto.type))
+            {
+                HealingProjectile.Spawn(dto, world);
+                return;
+            }
+
             if (dto.type == "SpiritBombBeam")
             {
                 SpawnSpiritBombBeam(dto, world);
@@ -155,7 +161,8 @@ namespace GameScene.Object
             foreach (ProjectileDto projectile in projectiles)
             {
                 // 이번 틱의 공격과 위치를 반영한 뒤 포구와 입에서 발사한다.
-                if (projectile.type == SeaSerpentBeamType && projectile.start is PositionProjectileTarget ||
+                if (HealingProjectile.Supports(projectile.type) ||
+                    projectile.type == SeaSerpentBeamType && projectile.start is PositionProjectileTarget ||
                     projectile.type == FireworkShellType && projectile.start is PositionProjectileTarget &&
                     projectile.end is PositionProjectileTarget ||
                     HasFireSpiritSpraySource(projectile) ||
