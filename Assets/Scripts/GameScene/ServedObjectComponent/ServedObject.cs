@@ -577,6 +577,7 @@ namespace GameScene.ServedObjectComponent
 
             master = updatedMaster;
             UpdateTeamIndicator();
+            UpdateTeamOutline();
         }
 
         private void EnsureSpriteRenderer()
@@ -703,6 +704,9 @@ namespace GameScene.ServedObjectComponent
                 _teamIndicatorTransform = _teamIndicatorRenderer.transform;
             }
 
+            // Large area effects can otherwise cover the target with their team marker.
+            if (PresentationWorld != null)
+                _teamIndicatorTransform.localScale = Vector3.one * (_teamIndicatorScale / Mathf.Max(1f, Mathf.Abs(transform.lossyScale.x)));
             _teamIndicatorTransform.position = GetTeamIndicatorWorldPosition();
             UpdateTeamIndicatorSorting();
         }

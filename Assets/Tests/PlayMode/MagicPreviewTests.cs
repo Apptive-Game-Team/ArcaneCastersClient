@@ -62,6 +62,25 @@ namespace WordOnline.Tests
             preview.gameObject.SetActive(true);
             return supported;
         }
+        [UnityTest]
+        public IEnumerator WispUpdatesTeamOutline()
+        {
+            Create();
+            Assert.That(Configure("will_o_wisp"), Is.True);
+            var colors = new MaterialPropertyBlock();
+            Color Outline(int id)
+            {
+                ServedObjectRenderer(Target(id)).GetPropertyBlock(colors);
+                return colors.GetColor("_OutlineColor");
+            }
+
+            // In the control recording, the second object changes sides at 1.15s.
+            yield return PlayUntil(0.5f);
+            Assert.That(Outline(2), Is.Not.EqualTo(Outline(1)));
+            yield return PlayUntil(1.5f);
+            Assert.That(Outline(2), Is.EqualTo(Outline(1)));
+        }
+
         private Component Target(int id)
         {
             object world = Field("world");
