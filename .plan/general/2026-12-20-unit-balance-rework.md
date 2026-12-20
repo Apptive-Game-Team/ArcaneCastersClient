@@ -26,7 +26,7 @@ DB V137, Rust 9a82fe6, Unity 1debaa29 기준. 꼬마 돌 무리는 3개체. 전�
 ## Validation
 
 - **Commands to run:** scripts/ci/validate-migrations.sh origin/dev, cargo fmt --check, cargo clippy --all-targets -- -D warnings, cargo test, Unity EditMode tests.
-- **검증 결과:** DB 정적 검사 통과 및 PostgreSQL WASM 가상 DB에서 V138 두 번 적용, 31개 수치와 덱 장수, 탐험 전용 전환 검증. Unity EditMode 12개 통과(3개 기존 skip), 관련 PlayMode 5개 통과. Rust sim 806개 단위 테스트 통과. 서버 전체 테스트는 Windows 시간 정밀도와 닫힌 포트 예외 테스트 2개에서 실패했다.
+- **검증 결과:** DB 정적 검사 통과 및 PostgreSQL WASM 가상 DB에서 V138 두 번 적용, 31개 수치와 덱 장수, 탐험 전용 전환 검증. 묘목 골렘 사운드 카탈로그 등록을 보완해 Unity 전체 EditMode 896개 중 893개 통과(기존 skip 3개, 실패 없음), 관련 PlayMode 5개 통과. Rust sim 806개 단위 테스트 통과. 서버 전체 테스트는 로컬 Windows 시간 정밀도와 닫힌 포트 예외 테스트 2개에서 실패했으며 Linux GitHub CI와 Docker CI는 모두 통과했다.
 - **Expected output:** 수치가 일치하고 같은 과성장 시전에서 한 단계만 진화. 공격 대상 교체 시 피해 단계 초기화. 새 prefab, projectile, gauge 및 localization 연결이 일치한다.
 
 ## Risks & Rollback

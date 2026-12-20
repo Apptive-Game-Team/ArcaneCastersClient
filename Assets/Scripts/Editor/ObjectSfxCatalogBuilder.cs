@@ -47,7 +47,7 @@ public static class ObjectSfxCatalogBuilder
         new("WaterCreature", "AquaArcher", "BubbleSpirit", "SeaSerpent", "WaterSlime"),
         new("NatureCreature",
             "BeanShooter", "EvilEnt", "LeafSlime", "PveCorruptedVineSpirit", "PveEvilEnt", "PveVineWitch", "SeedSpirit",
-            "TreeGolem", "VineSpirit", "WillOWisp"),
+            "SaplingGolem", "TreeGolem", "VineSpirit", "WillOWisp"),
         new("LightningCreature",
             "ElectricSpearman", "ElectricSlime", "LightningTadpole", "PveLightningTadpole", "StormRider",
             "StormStag", "ThunderBird", "ThunderSpirit", "ZapMouse"),
@@ -99,7 +99,7 @@ public static class ObjectSfxCatalogBuilder
         new("TowerAttack", "GroundCannon", "GroundTower", "RockTurret", "ElectricTower", "FireworkTower", "DragonTower", "Towerback", "TitanRemnant"),
         new("WaterLaunch", "AquaArcher", "WaterSlime", "BubbleSpirit", "CloudDragon", "BubbleGenerator"),
         new("FireLaunch", "CraterCarrier", "FireChildSpirit", "FireSpirit"),
-        new("SmallAttack", "ElectricSpearman", "ArcaneInfantry", "ChickenCommando", "EmberSpirit", "FireSlime", "FireTadpole", "PveFireTadpole", "LeafSlime", "SeedSpirit", "VineSpirit", "PveCorruptedVineSpirit", "PveCorruptedWindSpirit", "BeanShooter", "ElectricSlime", "LightningTadpole", "PveLightningTadpole", "ThunderBird", "ThunderSpirit", "ZapMouse", "RockMage", "RockSlime", "MiniRock", "WindSlime", "WindSpirit", "BombSprite"),
+        new("SmallAttack", "ElectricSpearman", "ArcaneInfantry", "ChickenCommando", "EmberSpirit", "FireSlime", "FireTadpole", "PveFireTadpole", "LeafSlime", "SeedSpirit", "VineSpirit", "PveCorruptedVineSpirit", "PveCorruptedWindSpirit", "BeanShooter", "ElectricSlime", "LightningTadpole", "PveLightningTadpole", "ThunderBird", "ThunderSpirit", "ZapMouse", "RockMage", "RockSlime", "MiniRock", "SaplingGolem", "WindSlime", "WindSpirit", "BombSprite"),
         new("SwingAttack", "StoneGargoyle", "SeaSerpent", "TreeGolem", "EvilEnt", "PveEvilEnt", "PveVineWitch", "StormRider", "StormStag", "RockGolem", "WallGolem", "PveBrickGolem", "MagmaSpirit"),
     };
 
@@ -113,7 +113,7 @@ public static class ObjectSfxCatalogBuilder
     private static readonly CatalogGroup[] HitGroups =
     {
         new("WoodHit",
-            "BeanShooter", "EvilEnt", "PveEvilEnt", "TreeGolem", "VineSpirit",
+            "BeanShooter", "EvilEnt", "PveEvilEnt", "SaplingGolem", "TreeGolem", "VineSpirit",
             "PveCorruptedVineSpirit", "GiantVine", "LifeTree", "PveNatureSlimeNest",
             "PveVineColony", "SeedNest", "Vine", "VineColony", "ElectricSummon",
             "FireSummon", "RockSummon", "WindSummon", "FireRune", "FrenzyTotem",

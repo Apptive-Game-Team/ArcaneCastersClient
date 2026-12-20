@@ -35,6 +35,7 @@ namespace WordOnline.Tests
         [TestCase("ThunderSpirit", "SmallAttack")]
         [TestCase("ElectricSpearman", "SmallAttack")]
         [TestCase("MiniRock", "SmallAttack")]
+        [TestCase("SaplingGolem", "SmallAttack")]
         [TestCase("StormStag", "SwingAttack")]
         [TestCase("RockGolem", "SwingAttack")]
         [TestCase("SeaSerpent", "SwingAttack")]

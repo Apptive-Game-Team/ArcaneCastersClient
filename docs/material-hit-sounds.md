@@ -15,11 +15,11 @@ same target for 0.2 seconds, with the existing four-voice HitHeal category cap.
 ## Classification
 
 `ObjectSfxCatalogBuilder.HitGroups` is the complete default mapping. There are
-82 target rows, including the four legacy summoning aliases:
+83 target rows, including the four legacy summoning aliases:
 
 | Material | Rows | Examples and exceptions |
 | --- | ---: | --- |
-| WoodHit | 25 | Ents, wood/plant bodies, vines/nests, wooden totems; FireRune's disc, ManaWell, ShockTrap; four summoning aliases use SeedNest's body |
+| WoodHit | 26 | Ents, wood/plant bodies, vines/nests, wooden totems; FireRune's disc, ManaWell, ShockTrap; four summoning aliases use SeedNest's body |
 | RockHit | 26 | Rock creatures, stone buildings/runes, WindTotem; CraterCarrier/MagmaSpirit armor, DimensionToad shell, RockMage, Towerback |
 | CreatureHit | 31 | Remaining creatures including Player, water/air/fire/lightning bodies; LeafSlime, SeedSpirit and PveVineWitch remain creatures |
 
