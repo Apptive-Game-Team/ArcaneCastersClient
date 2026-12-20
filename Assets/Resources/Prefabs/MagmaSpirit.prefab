@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8072089570414871564}
   - component: {fileID: 3754070698548045685}
+  - component: {fileID: 777000000000000004}
   m_Layer: 0
   m_Name: FireIdleAura
   m_TagString: Untagged
@@ -284,3 +285,22 @@ SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 6137335418506685782, guid: 6028185801a9445fa9435ec49e794354, type: 3}
   m_PrefabInstance: {fileID: 8668861405390445800}
   m_PrefabAsset: {fileID: 0}
+
+--- !u!114 &777000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8088872477757364104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1b14b5aeb924a819a67709e32149fc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  spriteRenderer: {fileID: 3754070698548045685}
+  pulseScale: 1.15
+  squashScale: 0.91
+  cycleDuration: 0.65
+  rotationAngle: 5
+  minAlphaMultiplier: 0.55

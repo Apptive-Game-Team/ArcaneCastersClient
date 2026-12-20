@@ -48,7 +48,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000007
-    m_Localized: "Summons a mossy rock golem that walks to the nearest ground enemy and punches it, pushing it back a little. It cannot hit flying units, and it leaves rubble that blocks ground movement when it falls."
+    m_Localized: "Summons a rock golem that guards while moving, reducing incoming damage by half. It drops its guard to punch and knock back ground enemies. It leaves rubble when defeated."
     m_Metadata:
       m_Items: []
   - m_Id: 1000008
@@ -69,9 +69,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000012
-    m_Localized: Summons a magma demon that strikes the ground around its target,
-      damaging and burning nearby enemies. Its aura can burn allies, and it leaves
-      rubble whenit falls.
+    m_Localized: "Summons a magma demon that strikes the ground around its target, damaging and burning nearby enemies. Its burning aura harms enemies and it leaves rubble when defeated."
     m_Metadata:
       m_Items: []
   - m_Id: 1000013
@@ -95,7 +93,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000017
-    m_Localized: "Summons a flying cloud dragon that shoots the nearest enemy, ground or air, from range, and wets every unit around it, which puts out burning. Now and then it looses a chain lightning that stuns the first enemy it hits and jumps on to others for less damage each time."
+    m_Localized: "Summons a flying cloud dragon that attacks the nearest ground or flying enemy from range. Periodically, it unleashes chain lightning that stuns the first enemy and hits nearby enemies for less damage."
     m_Metadata:
       m_Items: []
   - m_Id: 1000018
@@ -117,7 +115,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000022
-    m_Localized: "Summons a rune-stone shaman of the rock golem tribe that walks toward the nearest enemy and throws two rocks per attack, one at each of the two closest enemies in range, or both at one if it is alone. It hits ground and flying targets alike."
+    m_Localized: "Summons a rock mage that throws two sharp stone projectiles at nearby ground or flying enemies. Both stones strike the same enemy if only one is available."
     m_Metadata:
       m_Items: []
   - m_Id: 1000023
@@ -134,7 +132,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000026
-    m_Localized: "Summons a flying wind spirit that waits until an enemy flying unit appears, then dives at the nearest one and explodes, damaging flying enemies around it. It also explodes where it is killed and never attacks ground units or buildings."
+    m_Localized: "An adventure-only wind spirit that dives into flying enemies and explodes, damaging nearby flyers."
     m_Metadata:
       m_Items: []
   - m_Id: 1000027
@@ -204,7 +202,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000042
-    m_Localized: "Bursts roots out of the target point after a short delay, damaging and slowing enemies in the area. Your seed spirits in the area grow into tree golems; if there are none, it summons new seed spirits there instead."
+    m_Localized: "Damages and snares enemies in the area. Allied seed spirits grow into sapling golems, and existing sapling golems grow into tree golems. If no ally can evolve, it summons seed spirits instead."
     m_Metadata:
       m_Items: []
   - m_Id: 1000043
@@ -240,7 +238,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864718152470528
-    m_Localized: "Summons a flying Hellfire Legion commander that never attacks itself: it drifts toward the nearest enemy and stops at a distance. Every few seconds it sends out a flying lesser demon that shoots ground and flying targets, up to a limited number in total."
+    m_Localized: "Summons a flying Burning Ark that never attacks directly. It approaches enemies and releases flying fire spirits that attack ground and flying targets from range."
     m_Metadata:
       m_Items: []
   - m_Id: 1864733830778880
@@ -284,9 +282,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507528
-    m_Localized: Summons a slow ground giant that punches enemies from range. When
-      a light enemy comes within reach, it drags that enemy in, stuns it, and burns
-      it with a fire fist.
+    m_Localized: "Summons a slow golem that punches enemies from range. It spends a charge to pull in a light enemy and attack it with a burning fist. The segmented bar shows its stored grab charges."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507529
@@ -340,8 +336,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000056
-    m_Localized: Summons a slow ground serpent that fires a water beam through ground
-      and flying enemies in a line.
+    m_Localized: "Summons a ground serpent that channels a water beam at one ground or flying enemy. Damage increases while it attacks the same enemy and resets if interrupted or switched to another target."
     m_Metadata:
       m_Items: []
   - m_Id: 1000057
@@ -568,8 +563,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507562
-    m_Localized: Summons a golem that punches ground enemies back and leaves rubble
-      when defeated.
+    m_Localized: "Guards while moving and knocks back ground enemies with its fists."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507563
@@ -646,8 +640,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507579
-    m_Localized: Summons a magma demon that burns ground enemies. Its aura can also
-      burn allies.
+    m_Localized: "A large unit that strikes ground enemies and burns nearby enemies."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507580
@@ -673,8 +666,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507585
-    m_Localized: Summons a cloud dragon that shoots enemies, casts chain lightning
-      and wets nearby units.
+    m_Localized: "Attacks ground and flying enemies and periodically unleashes chain lightning."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507586
@@ -696,7 +688,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507590
-    m_Localized: Summons a rock shaman that throws rocks at ground and flying enemies.
+    m_Localized: "Throws two sharp stone projectiles at ground or flying enemies."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507591
@@ -713,8 +705,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507594
-    m_Localized: Summons a wind spirit that dives into flying enemies and explodes.
-      Cannot attack ground targets.
+    m_Localized: "Adventure-only spirit that dives into flying enemies and explodes."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507595
@@ -772,8 +763,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507607
-    m_Localized: Damages and slows nearby enemies. Turns allied seed spirits into
-      tree golems, or summons seeds if none are there.
+    m_Localized: "Snares enemies and evolves allied seed spirits and sapling golems by one stage."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507608
@@ -805,8 +795,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507614
-    m_Localized: Summons a flying commander that sends out lesser demons instead
-      of attacking itself.
+    m_Localized: "Releases flying fire spirits that attack ground and flying targets."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507615
@@ -842,8 +831,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507622
-    m_Localized: Summons a giant that pulls light ground enemies in, stuns them and
-      burns them.
+    m_Localized: "Punches from range and spends stored grab charges to pull enemies into a burning fist."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507623
@@ -885,7 +873,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507631
-    m_Localized: Summons a serpent that fires a beam through ground and flying enemies.
+    m_Localized: "Channels a water beam that deals increasing damage to the same target."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507632
@@ -938,11 +926,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000079
-    m_Localized: "Summons a swift lightning spearman that stabs one ground enemy at a time. It has less health but attacks faster and harder than Arcane Infantry. It cannot hit flying enemies."
+    m_Localized: "Summons a swift lightning spearman that stabs a ground enemy, then arcs to one nearby ground enemy for less damage. It cannot attack flying units."
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507642
-    m_Localized: "Summons a fast, fragile lightning spearman that stabs ground enemies."
+    m_Localized: "Stabs ground enemies and arcs to one nearby ground enemy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1000080
+    m_Localized: "A juvenile tree golem grown from a seed spirit by Overgrowth. It attacks ground enemies, heals itself, and grows into a tree golem when affected by Overgrowth again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507643
+    m_Localized: "A self-healing golem that grows into a tree golem through Overgrowth."
     m_Metadata:
       m_Items: []
   references:

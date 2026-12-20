@@ -1854,12 +1854,12 @@ namespace WordOnline.Tests
                     Component actor = Target(id);
                     var body = (SpriteRenderer)actor.GetType().GetField("_spriteRenderer", Private).GetValue(actor);
                     Transform trail = actor.transform.Find("SeaSerpentBody");
-                    Assert.That(trail.childCount, Is.EqualTo(5));
+                    Assert.That(trail.childCount, Is.EqualTo(4));
                     Assert.That(actor.GetComponent("HoppingMotionController"), Is.Null);
                     if (name == "water_trail")
                     {
                         var seen = new System.Collections.Generic.HashSet<string>();
-                        Vector3 originalTail = trail.GetChild(4).position;
+                        Vector3 originalTail = trail.GetChild(3).position;
                         while ((float)Field("elapsed") < 2.58f)
                         {
                             if (body.sprite.name.StartsWith("SeaSerpentGlide", StringComparison.Ordinal) &&
@@ -1868,7 +1868,7 @@ namespace WordOnline.Tests
                             yield return null;
                         }
                         Assert.That(seen.Count, Is.EqualTo(8));
-                        Assert.That(Vector3.Distance(trail.GetChild(4).position, originalTail), Is.GreaterThan(.5f));
+                        Assert.That(Vector3.Distance(trail.GetChild(3).position, originalTail), Is.GreaterThan(.5f));
                     }
 
                     yield return PlayUntil(shotTime - .024f);

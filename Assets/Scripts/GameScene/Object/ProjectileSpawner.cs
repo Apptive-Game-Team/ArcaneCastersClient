@@ -71,7 +71,18 @@ namespace GameScene.Object
                 return;
             }
 
-            GameObject prefabs = GetPrefab(dto.type);
+            if (dto.type == "ElectricSpearmanChain")
+            {
+                var chainObject = new GameObject("ElectricSpearmanChain");
+                if (world != null) world.Own(chainObject);
+                chainObject.AddComponent<ElectricSpearmanChainProjectile>().Init(dto);
+                Destroy(chainObject, dto.duration);
+                return;
+            }
+
+            string visualType = FindAuthoredRockShotSource(dto, world)?.PrefabType == "RockMage"
+                ? "RockMageShot" : dto.type;
+            GameObject prefabs = GetPrefab(visualType);
             
             if (prefabs == null) return;
             

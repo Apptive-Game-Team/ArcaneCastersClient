@@ -7,6 +7,10 @@ Unity 런타임에서 하나의 소환수 외형을 구성하는 기본 프레�
 
 | 실제 파일 | 의미 이름 | 런타임 연결 |
 |---|---|---|
+| `RockGolemGuard01–04.png` | 바위 골렘 · 이동 중 양팔 가드 | 기존 보행 제어에 연결해 이동 시 가드 자세만 표시한다. 공격은 기존 프레임을 유지한다. |
+| `SaplingGolem.png`, `SaplingGolemWalk01–02.png`, `SaplingGolemAttack01.png` | 묘목 골렘 · 대기·이동·공격 | 과성장 중간 단계에 사용하는 프리팹. 기존 꼬마 돌과 같은 표시 크기, 초당 자가 회복은 서버에서 처리한다. |
+| `SnaredFrame01–06.png` | 속박 · 덩굴 접근과 조이기 | UI Image에 0.06초 간격으로 6프레임을 재생하고 마지막 장을 유지한다. |
+| `RockMageShard.png` | 돌 마법사 전용 뾰족한 돌탄 | 돌 마법사에서 나온 RockShot만 전용 프리팹으로 표시하고, 명중 시 작은 돌 파편을 재생한다. |
 | `ElectricSpearman.png`, `ElectricSpearmanWalk01.png`–`ElectricSpearmanWalk08.png` | 전기 창병 · 대기와 양발 보행 | 지면 이동 1.12칸마다 여덟 장을 재생한다. 기준 속도 1.82칸/초에서 한 주기는 약 0.62초 |
 | `ElectricSpearmanAttacking.png`, `ElectricSpearmanRecover01.png`–`ElectricSpearmanRecover03.png` | 전기 창병 · 찌르기와 창 회수 | 같은 서버 틱의 `HitEvent`에서 표적을 보고 `Attack`에서 첫 장을 표시한다. 네 장을 0.06초씩 재생한다 |
 | `ArcaneInfantry.png`, `ArcaneInfantryWalkLeft.png`, `ArcaneInfantryWalkRight.png`, `ArcaneInfantryWalk02–04.png`, `ArcaneInfantryWalk06–08.png` | 비전 보병 · 대기와 양발 보행 | `GroundedUnitPoseController`에서 지면 이동 1.12칸마다 여덟 자세를 재생한다. 기존 양발 자세를 각각 01·05로 사용한다 |

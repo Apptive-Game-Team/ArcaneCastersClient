@@ -100,7 +100,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   beamRenderer: {fileID: 6443253169794406633}
   beamFrames: {fileID: 722000000000000001}
-  thickness: 1.6
+  thickness: 0.55
 --- !u!114 &722000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

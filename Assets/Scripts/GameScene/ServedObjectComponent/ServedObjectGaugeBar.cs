@@ -24,6 +24,8 @@ namespace GameScene.ServedObjectComponent
         private const float CarriedWidthScale = 0.55f;
         private const float CarriedOffsetScale = 0.24f;
         private const string HpCategory = "HP";
+        private const string PullChargesCategory = "PULL_CHARGES";
+        private Image[] chargeSegments;
         private const float FallbackCanvasWidth = 100f;
         private const float FallbackCanvasHeight = 20f;
         private static readonly Color NeutralHpFillColor = new Color(0.46f, 0.92f, 0.47f, 1f);
@@ -79,6 +81,10 @@ namespace GameScene.ServedObjectComponent
 
             backgroundImage = FindBackgroundImage();
             objectIndicatorImage = FindImageByName("ObjectIndicator");
+            if (gaugeCategory == PullChargesCategory)
+            {
+                BuildChargeSegments();
+            }
         }
 
         private void OnEnable()
@@ -166,6 +172,15 @@ namespace GameScene.ServedObjectComponent
 
             slider.maxValue = gauge.maxValue;
             slider.value = gauge.value;
+            if (chargeSegments != null)
+            {
+                for (int i = 0; i < chargeSegments.Length; i++)
+                {
+                    float fill = Mathf.Clamp01(gauge.value - i);
+                    chargeSegments[i].rectTransform.anchorMax = new Vector2(fill, 1f);
+                    chargeSegments[i].enabled = fill > 0f;
+                }
+            }
             gaugeReceived = true;
             ApplyDataVisibility();
         }
@@ -188,6 +203,38 @@ namespace GameScene.ServedObjectComponent
             }
 
             canvas.enabled = gaugeReceived;
+        }
+
+        private void BuildChargeSegments()
+        {
+            if (backgroundImage == null || fillImage == null) return;
+            backgroundImage.enabled = false;
+            fillImage.enabled = false;
+            const int count = 3;
+            chargeSegments = new Image[count];
+            for (int i = 0; i < count; i++)
+            {
+                var cell = new GameObject($"Charge{i + 1}", typeof(RectTransform), typeof(Image));
+                var rect = cell.GetComponent<RectTransform>();
+                rect.SetParent(backgroundImage.rectTransform, false);
+                rect.anchorMin = new Vector2(i / (float)count + 0.015f, 0.1f);
+                rect.anchorMax = new Vector2((i + 1) / (float)count - 0.015f, 0.9f);
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                var cellBackground = cell.GetComponent<Image>();
+                cellBackground.color = new Color(0.13f, 0.10f, 0.08f, 0.85f);
+                cellBackground.raycastTarget = false;
+
+                var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+                var fillRect = fill.GetComponent<RectTransform>();
+                fillRect.SetParent(rect, false);
+                fillRect.anchorMin = Vector2.zero;
+                fillRect.anchorMax = new Vector2(0f, 1f);
+                fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
+                chargeSegments[i] = fill.GetComponent<Image>();
+                chargeSegments[i].color = new Color(1f, 0.67f, 0.20f, 1f);
+                chargeSegments[i].raycastTarget = false;
+                chargeSegments[i].enabled = false;
+            }
         }
 
         private void ApplyExistingGauge()

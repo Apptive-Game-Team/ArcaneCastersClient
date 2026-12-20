@@ -843,6 +843,14 @@ MonoBehaviour:
     m_Key: summary.electric_spearman
     m_Metadata:
       m_Items: []
+  - m_Id: 1000080
+    m_Key: sapling_golem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507643
+    m_Key: summary.sapling_golem
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
