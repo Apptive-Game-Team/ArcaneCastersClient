@@ -608,7 +608,7 @@ namespace WordOnline.Tests
                 var right = Body(second);
                 Assert.That(first.GetComponent("HoppingMotionController"), Is.Null);
                 Assert.That(first.GetComponent("AttackSpriteSwapController"), Is.Null);
-                Assert.That(first.GetComponentsInChildren<SpriteRenderer>().Any(sprite => sprite.name == "FireIdleAura"), Is.True);
+                Assert.That(first.GetComponentsInChildren<SpriteRenderer>().Any(sprite => sprite.name == "BurnAuraWave"), Is.True);
 
                 ApplyObjects(world, "{\"projectile\":[" + SprayedFlame(null, 5, 6) + "]}");
                 Assert.That(left.sprite.name, Is.EqualTo("FireSpirit"));
@@ -710,7 +710,7 @@ namespace WordOnline.Tests
                 var secondBody = Body(second);
                 Assert.That(first.GetComponent("SpawnSpriteSwapController"), Is.Null);
                 Assert.That(first.GetComponent("AttackSpriteSwapController"), Is.Null);
-                Assert.That(first.GetComponentsInChildren<SpriteRenderer>().Any(sprite => sprite.name == "FireIdleAura"), Is.True);
+                Assert.That(first.GetComponentsInChildren<SpriteRenderer>().Any(sprite => sprite.name == "BurnAuraWave"), Is.True);
                 Assert.That(firstBody.sprite.name, Is.EqualTo("MagmaSpiritSpawn01"));
 
                 var pose = first.GetComponent("GroundedUnitPoseController");

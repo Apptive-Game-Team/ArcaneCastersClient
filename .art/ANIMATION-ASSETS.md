@@ -351,10 +351,10 @@ PPU·pivot·앵커 좌표를 같이 출력한다.
 |---|---|---|
 | `Effect/AreaOfEffect/RepairAura.png`, `RepairAuraLight02.png`–`RepairAuraLight06.png` | repair_totem · 수리 범위 경계와 잎의 불빛 | `RepairTotem.prefab`의 `RepairAura`에 연결. `effect_radius`를 기준으로 XZ 바닥에 두고, 0.28초 간격으로 여섯 장을 재생한다 |
 | `Effect/AreaOfEffect/RallyZone.png`, `RallyZoneEmber01.png`–`RallyZoneEmber08.png` | rallying_totem · 집결 구역 경계와 불씨 | `RallyingTotem.prefab`의 `RallyZone`에 연결. `AuraRadiusScaler`가 `effect_radius`로 크기를 정하고 `GroundPinnedChild`가 낙하 중에도 XZ 바닥에 놓는다. 불빛은 0.22초 간격으로 시계 방향으로 이어진다 |
+| `Effect/AreaOfEffect/BurnAuraWave01.png`–`BurnAuraWave06.png` | fire_spirit, magma_spirit · 화상 파동 | 1초마다 0.1초 간격으로 여섯 장을 재생한다. `sub_attack_range`의 30%에서 100%까지 퍼지고 `GroundPinnedChild`로 지면을 따라 이동한다. 주기의 나머지 0.4초 동안 숨긴다 |
 
 - **상태 오라를 키워서 범위 표시로 쓰지 않는다.** element 오라 6종은 전부 가로
-  1.28 world unit 로 그려져 있고 실제 최대 사용처가 `FireSpirit`의 2.8배, 즉 3.58
-  unit 이다. 범위 표시는 8 unit 을 넘는다. 2026-09-14 에 `nature_aura.png`를 6.25배로
+  1.28 world unit 로 그려져 있다. 범위 표시는 8 unit 을 넘기도 한다. 2026-09-14 에 `nature_aura.png`를 6.25배로
   늘려 붙였다가 되돌렸다. legacy 오라 그림은 잎마다 외곽선을 두르는데 `STYLE.md`는
   "No outer contour line"이라 그 외곽선이 화면의 다른 어떤 선보다 6배 굵어졌다.
 - 범위 표시는 그려질 크기를 정해놓고 그 크기에 맞춰 새로 뽑는다. 띠 두께는 지름의
