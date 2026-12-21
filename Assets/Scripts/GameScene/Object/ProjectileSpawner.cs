@@ -42,9 +42,21 @@ namespace GameScene.Object
         {
             WDebug.Log("ProjectileSpawner Spawn called for type: " + dto.type);
 
+            if (dto.type == SeaSerpentBeamType && dto.start is ReferenceProjectileTarget beamSource)
+            {
+                SustainSeaSerpentBeam(dto, beamSource, world);
+                return;
+            }
+
             if (dto.type == "BoulderStrikeImpact")
             {
                 SpawnBoulderStrikeImpact(dto, world);
+                return;
+            }
+
+            if (HealingProjectile.Supports(dto.type))
+            {
+                HealingProjectile.Spawn(dto, world);
                 return;
             }
 
@@ -65,7 +77,18 @@ namespace GameScene.Object
                 return;
             }
 
-            GameObject prefabs = GetPrefab(dto.type);
+            if (dto.type == "ElectricSpearmanChain")
+            {
+                var chainObject = new GameObject("ElectricSpearmanChain");
+                if (world != null) world.Own(chainObject);
+                chainObject.AddComponent<ElectricSpearmanChainProjectile>().Init(dto);
+                Destroy(chainObject, dto.duration);
+                return;
+            }
+
+            string visualType = FindAuthoredRockShotSource(dto, world)?.PrefabType == "RockMage"
+                ? "RockMageShot" : dto.type;
+            GameObject prefabs = GetPrefab(visualType);
             
             if (prefabs == null) return;
             
@@ -155,7 +178,8 @@ namespace GameScene.Object
             foreach (ProjectileDto projectile in projectiles)
             {
                 // 이번 틱의 공격과 위치를 반영한 뒤 포구와 입에서 발사한다.
-                if (projectile.type == SeaSerpentBeamType && projectile.start is PositionProjectileTarget ||
+                if (HealingProjectile.Supports(projectile.type) ||
+                    projectile.type == SeaSerpentBeamType ||
                     projectile.type == FireworkShellType && projectile.start is PositionProjectileTarget &&
                     projectile.end is PositionProjectileTarget ||
                     HasFireSpiritSpraySource(projectile) ||
@@ -401,6 +425,40 @@ namespace GameScene.Object
             }
 
             return matched != null ? matched.GetComponent<GroundedUnitPoseController>() : null;
+        }
+
+        private static void SustainSeaSerpentBeam(ProjectileDto dto, ReferenceProjectileTarget sourceRef,
+            PresentationWorld world)
+        {
+            ServedObject source = PresentationWorld.Find(sourceRef.id, world);
+            if (source == null || source.IsDespawning || source.PrefabType != "SeaSerpent")
+            {
+                return;
+            }
+
+            var launcher = source.GetComponent<GroundedUnitPoseController>();
+            if (launcher == null)
+            {
+                return;
+            }
+
+            if (dto.duration <= 0f)
+            {
+                if (launcher.SustainedBeam != null) launcher.SustainedBeam.Stop();
+                return;
+            }
+
+            if (launcher.SustainedBeam == null)
+            {
+                GameObject prefab = GetPrefab(SeaSerpentBeamType);
+                if (prefab == null) return;
+                GameObject instance = world != null
+                    ? world.SpawnEffect(prefab, Vector3.zero, prefab.transform.rotation)
+                    : Instantiate(prefab);
+                if (instance == null) return;
+                launcher.SustainedBeam = instance.GetComponent<BeamProjectile>();
+            }
+            if (launcher.SustainedBeam != null) launcher.SustainedBeam.Sustain(dto, launcher);
         }
 
         private static void SpawnBoulderStrikeImpact(ProjectileDto dto, PresentationWorld world)

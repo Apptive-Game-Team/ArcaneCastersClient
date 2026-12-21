@@ -9,6 +9,7 @@ namespace GameScene.Dto.Event
         private static readonly IReadOnlyDictionary<string, Type> Subtypes = new Dictionary<string, Type>
         {
             { "hit", typeof(HitEvent) },
+            { "bubblePop", typeof(BubblePopEvent) },
             { "shock", typeof(ShockEvent) },
             { "summonAttack", typeof(SummonAttackEvent) },
             { VineWitchCastEvent.CastType, typeof(VineWitchCastEvent) },

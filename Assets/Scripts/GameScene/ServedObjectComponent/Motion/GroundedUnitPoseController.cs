@@ -1,3 +1,4 @@
+using GameScene.Object.Projectile;
 using UnityEngine;
 
 namespace GameScene.ServedObjectComponent.Motion
@@ -48,6 +49,8 @@ namespace GameScene.ServedObjectComponent.Motion
         private int confirmedServerDirection;
         private bool impactFlip;
         private bool lockAttackFacing;
+        private float sustainedProjectileUntil = float.NegativeInfinity;
+        internal BeamProjectile SustainedBeam { get; set; }
 
         protected override void OnBound()
         {
@@ -135,6 +138,31 @@ namespace GameScene.ServedObjectComponent.Motion
             float x = impactFlip ? -projectileMuzzle.x : projectileMuzzle.x;
             start = resolvedRenderer.transform.TransformPoint(new Vector3(x, projectileMuzzle.y, 0f));
             return true;
+        }
+
+        internal bool TrySustainProjectile(Vector3 destination, float until, out Vector3 start)
+        {
+            start = default;
+            Sprite[] frames = projectileAttackFrames is { Length: > 0 } ? projectileAttackFrames : attackFrames;
+            if (!CanPlayAttack(frames))
+            {
+                return false;
+            }
+
+            Owner.FaceTowards(destination);
+            precedingServerDirection = confirmedServerDirection = 0;
+            sustainedProjectileUntil = until;
+            spawnStarted = attackStarted = float.NegativeInfinity;
+            impactFlip = resolvedRenderer.flipX;
+            resolvedRenderer.sprite = frames[Mathf.Min(1, frames.Length - 1)];
+            float x = impactFlip ? -projectileMuzzle.x : projectileMuzzle.x;
+            start = resolvedRenderer.transform.TransformPoint(new Vector3(x, projectileMuzzle.y, 0f));
+            return true;
+        }
+
+        internal void EndSustainedProjectile()
+        {
+            sustainedProjectileUntil = attackStarted = float.NegativeInfinity;
         }
 
         internal bool PlayProjectilePose(Vector3 destination)
@@ -246,9 +274,10 @@ namespace GameScene.ServedObjectComponent.Motion
             float now = Time.time;
             float attackElapsed = now - attackStarted;
             float spawnElapsed = now - spawnStarted;
+            bool sustainingProjectile = now < sustainedProjectileUntil;
             bool attacking = attackElapsed < attackDuration;
             bool spawning = spawnElapsed < spawnDuration;
-            if (attacking && lockAttackFacing)
+            if (sustainingProjectile || attacking && lockAttackFacing)
             {
                 resolvedRenderer.flipX = impactFlip;
             }
@@ -257,10 +286,15 @@ namespace GameScene.ServedObjectComponent.Motion
                 resolvedRenderer.flipX = confirmedServerDirection < 0;
             }
 
-            UpdateWalk(now, attacking || spawning);
+            UpdateWalk(now, sustainingProjectile || attacking || spawning);
 
             Sprite pose = idleSprite;
-            if (attacking)
+            if (sustainingProjectile)
+            {
+                Sprite[] frames = projectileAttackFrames is { Length: > 0 } ? projectileAttackFrames : attackFrames;
+                pose = frames[Mathf.Min(1, frames.Length - 1)];
+            }
+            else if (attacking)
             {
                 int frame = Mathf.Min(activeAttackFrames.Length - 1, (int)(attackElapsed * activeAttackFrames.Length / attackDuration));
                 pose = activeAttackFrames[frame];
@@ -338,7 +372,7 @@ namespace GameScene.ServedObjectComponent.Motion
             hasServerGround = correctingServerGround = waitingForGround = false;
             precedingServerDirection = confirmedServerDirection = 0;
             walkDistance = 0f;
-            movingUntil = attackStarted = spawnStarted = float.NegativeInfinity;
+            movingUntil = attackStarted = spawnStarted = sustainedProjectileUntil = float.NegativeInfinity;
             Sprite restPose = stationaryPose != null ? stationaryPose : idleSprite;
             if (resolvedRenderer != null && restPose != null)
             {

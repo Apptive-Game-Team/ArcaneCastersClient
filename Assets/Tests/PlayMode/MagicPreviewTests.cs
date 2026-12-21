@@ -62,6 +62,25 @@ namespace WordOnline.Tests
             preview.gameObject.SetActive(true);
             return supported;
         }
+        [UnityTest]
+        public IEnumerator WispUpdatesTeamOutline()
+        {
+            Create();
+            Assert.That(Configure("will_o_wisp"), Is.True);
+            var colors = new MaterialPropertyBlock();
+            Color Outline(int id)
+            {
+                ServedObjectRenderer(Target(id)).GetPropertyBlock(colors);
+                return colors.GetColor("_OutlineColor");
+            }
+
+            // In the control recording, the second object changes sides at 1.15s.
+            yield return PlayUntil(0.5f);
+            Assert.That(Outline(2), Is.Not.EqualTo(Outline(1)));
+            yield return PlayUntil(1.5f);
+            Assert.That(Outline(2), Is.EqualTo(Outline(1)));
+        }
+
         private Component Target(int id)
         {
             object world = Field("world");
@@ -101,6 +120,98 @@ namespace WordOnline.Tests
                 yield return null;
             Assert.That(preview.gameObject.activeSelf, Is.True);
             Assert.That((float)Field("elapsed"), Is.GreaterThanOrEqualTo(moment), "Native animations must advance with Unity time.");
+        }
+
+        [Test]
+        public void HealingLightMirrorsAsymmetricSprite()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                Assert.Ignore("치유 효과를 비교하려면 그래픽 장치가 필요합니다.");
+
+            var scene = new GameObject("HealingLightMirror");
+            var camera = scene.AddComponent<Camera>();
+            camera.enabled = false;
+            camera.transform.position = new Vector3(300, 300, -10);
+            camera.orthographic = true;
+            camera.orthographicSize = .5f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            var image = RenderTexture.GetTemporary(32, 32, 16);
+            var previous = RenderTexture.active;
+            var pixels = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+            var mask = new Texture2D(2, 1, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            mask.SetPixels(new[] { Color.white, Color.clear });
+            mask.Apply();
+            var sprite = Sprite.Create(mask, new Rect(0, 0, 2, 1), Vector2.one * .5f, 2, 0, SpriteMeshType.FullRect);
+            var material = new Material(Resources.Load<Shader>("Materials/HealingLight"));
+            try
+            {
+                camera.targetTexture = image;
+                var light = new GameObject("Light").AddComponent<SpriteRenderer>();
+                light.transform.SetParent(scene.transform, false);
+                light.transform.localPosition = Vector3.forward * 10f;
+                light.sprite = sprite;
+                light.sharedMaterial = material;
+                var block = new MaterialPropertyBlock();
+                block.SetTexture("_MainTex", mask);
+                block.SetVector("_Sweep", new Vector4(-.25f, 2f, .45f, 0f));
+                light.SetPropertyBlock(block);
+                foreach (bool flipped in new[] { false, true })
+                {
+                    light.flipX = flipped;
+                    camera.Render();
+                    RenderTexture.active = image;
+                    pixels.ReadPixels(new Rect(0, 0, 32, 32), 0, 0);
+                    Assert.Greater(pixels.GetPixel(flipped ? 24 : 8, 16).g, .15f);
+                    Assert.Less(pixels.GetPixel(flipped ? 8 : 24, 16).g, .02f);
+                }
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(image);
+                foreach (var obj in new UnityEngine.Object[] { scene, material, sprite, mask, pixels })
+                    UnityEngine.Object.Destroy(obj);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TreeBeamAndTotemPulseFollowTheHealedUnit()
+        {
+            Create();
+            var world = CreateWorld();
+            var decode = Runtime("Global.Serialization.JsonCodec").GetMethod("Deserialize")
+                .MakeGenericMethod(Runtime("GameScene.Dto.ObjectsInfo"));
+            var apply = Runtime("GameScene.Object.PresentationFramePlayer").GetMethod("Apply");
+            const string frame = @"{
+                'create': [
+                    {'id':1,'master':'LeftPlayer','type':'LifeTree','position':{'x':3,'y':0,'z':5}},
+                    {'id':2,'master':'LeftPlayer','type':'HealingTotem','position':{'x':5,'y':0,'z':5}},
+                    {'id':3,'master':'LeftPlayer','type':'WaterSlime','position':{'x':7,'y':0,'z':5}}
+                ],
+                'projectile': [
+                    {'type':'LifeTreeHeal','duration':5,'start':{'targetType':'reference','id':1},'end':{'targetType':'reference','id':3}},
+                    {'type':'HealingTotemHeal','duration':5,'start':{'targetType':'reference','id':2},'end':{'targetType':'reference','id':3}}
+                ]
+            }";
+            apply.Invoke(null, new[] { decode.Invoke(null, new object[] { frame }), null, world });
+            var beam = world.transform.Find("PresentationContent/LifeTreeHeal/Core").GetComponent<LineRenderer>();
+            var pulse = world.transform.Find("PresentationContent/HealingTotemHeal/Light").GetComponent<SpriteRenderer>();
+            var target = (Component)world.GetType().GetMethod("FindById").Invoke(world, new object[] { 3 });
+            target.transform.position += Vector3.right;
+            yield return null;
+            Assert.IsNull(pulse.transform.parent.GetComponentInChildren<LineRenderer>());
+            Assert.IsTrue(pulse.sharedMaterial.shader.isSupported);
+            Assert.Greater(pulse.transform.parent.GetComponentsInChildren<SpriteRenderer>().Length, 1);
+            Assert.IsFalse(beam.loop);
+            Assert.AreEqual(target.transform.position.x, beam.GetPosition(beam.positionCount - 1).x, .15f);
+            Assert.AreEqual(target.transform.position.x, pulse.bounds.center.x, .15f);
+
+            world.GetType().GetMethod("Unregister").Invoke(world, new object[] { 3 });
+            yield return null;
+            yield return null;
+            Assert.IsTrue(beam == null && pulse == null);
         }
 
         [UnityTest]
@@ -1743,12 +1854,12 @@ namespace WordOnline.Tests
                     Component actor = Target(id);
                     var body = (SpriteRenderer)actor.GetType().GetField("_spriteRenderer", Private).GetValue(actor);
                     Transform trail = actor.transform.Find("SeaSerpentBody");
-                    Assert.That(trail.childCount, Is.EqualTo(5));
+                    Assert.That(trail.childCount, Is.EqualTo(4));
                     Assert.That(actor.GetComponent("HoppingMotionController"), Is.Null);
                     if (name == "water_trail")
                     {
                         var seen = new System.Collections.Generic.HashSet<string>();
-                        Vector3 originalTail = trail.GetChild(4).position;
+                        Vector3 originalTail = trail.GetChild(3).position;
                         while ((float)Field("elapsed") < 2.58f)
                         {
                             if (body.sprite.name.StartsWith("SeaSerpentGlide", StringComparison.Ordinal) &&
@@ -1757,7 +1868,7 @@ namespace WordOnline.Tests
                             yield return null;
                         }
                         Assert.That(seen.Count, Is.EqualTo(8));
-                        Assert.That(Vector3.Distance(trail.GetChild(4).position, originalTail), Is.GreaterThan(.5f));
+                        Assert.That(Vector3.Distance(trail.GetChild(3).position, originalTail), Is.GreaterThan(.5f));
                     }
 
                     yield return PlayUntil(shotTime - .024f);
@@ -1855,6 +1966,73 @@ namespace WordOnline.Tests
             Assert.That(Vector3.Distance(shots[3].position, world.transform.TransformPoint(new Vector3(7, 1.6f, 5))), Is.LessThan(.005f));
         }
 
+
+        [UnityTest]
+        public IEnumerator SeaSerpentSustainsOneBeamUntilRefreshesStop()
+        {
+            Create();
+            Component world = CreateWorld();
+            Type dtoType = Runtime("GameScene.Dto.ObjectsInfo");
+            MethodInfo decode = Runtime("Global.Serialization.JsonCodec").GetMethod("Deserialize").MakeGenericMethod(dtoType);
+            MethodInfo apply = Runtime("GameScene.Object.PresentationFramePlayer").GetMethod("Apply");
+            void Apply(JObject packet) =>
+                apply.Invoke(null, new[] { decode.Invoke(null, new object[] { packet.ToString() }), null, world });
+            Transform[] Beams() => world.transform.Find("PresentationContent").Cast<Transform>()
+                .Where(item => item.name == "SeaSerpentHydroPump(Clone)").ToArray();
+            void Refresh(int targetId, float duration = .35f) => Apply(new JObject
+            {
+                ["projectile"] = new JArray(JObject.FromObject(new
+                {
+                    type = "SeaSerpentHydroPump", duration,
+                    start = new { targetType = "reference", id = 41 },
+                    end = new { targetType = "reference", id = targetId }
+                }))
+            });
+
+            Apply(new JObject
+            {
+                ["create"] = new JArray(
+                    JObject.FromObject(new { id = 41, type = "SeaSerpent", master = "LeftPlayer",
+                        position = new { x = 6, y = 0, z = 4 } }),
+                    JObject.FromObject(new { id = 42, type = "FireSlime", master = "RightPlayer",
+                        position = new { x = 12, y = 0, z = 4 } }),
+                    JObject.FromObject(new { id = 43, type = "FireSlime", master = "RightPlayer",
+                        position = new { x = 2, y = 0, z = 4 } }))
+            });
+
+            var actor = (Component)world.GetType().GetMethod("FindById").Invoke(world, new object[] { 41 });
+            var head = (SpriteRenderer)actor.GetType().GetField("_spriteRenderer", Private).GetValue(actor);
+            Refresh(42);
+            Transform beam = Beams().Single();
+            var renderer = beam.GetComponent<SpriteRenderer>();
+            Assert.That(renderer.color.a, Is.EqualTo(1f));
+            Assert.That(head.sprite.name, Is.EqualTo("SeaSerpentFire02"));
+
+            for (int tick = 0; tick < 4; tick++)
+            {
+                yield return new WaitForSeconds(.2f);
+                Assert.That(Beams().Single(), Is.SameAs(beam));
+                Assert.That(renderer.color.a, Is.EqualTo(1f));
+                Assert.That(head.sprite.name, Is.EqualTo("SeaSerpentFire02"));
+                Refresh(tick % 2 == 0 ? 43 : 42);
+                Assert.That(Beams().Single(), Is.SameAs(beam));
+                Assert.That(Vector3.Distance(beam.position, head.transform.TransformPoint(
+                    new Vector3(head.flipX ? -.36f : .36f, 1.23f, 0f))), Is.LessThan(.005f));
+            }
+
+            Refresh(42, 0f);
+            yield return null;
+            Assert.That(Beams(), Is.Empty);
+            Assert.That(head.sprite.name, Is.EqualTo("SeaSerpentHead"));
+
+            // 종료 패킷을 받지 못해도 다음 갱신이 없으면 정리한다.
+            Refresh(42);
+            Assert.That(Beams(), Has.Length.EqualTo(1));
+            yield return new WaitForSeconds(.4f);
+            yield return null;
+            Assert.That(Beams(), Is.Empty);
+            Assert.That(head.sprite.name, Is.EqualTo("SeaSerpentHead"));
+        }
 
         [UnityTest]
         public IEnumerator SeaSerpentSnapshotUsesTheSameMouthAsDeltaPlayback()

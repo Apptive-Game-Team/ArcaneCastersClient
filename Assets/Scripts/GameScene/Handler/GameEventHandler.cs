@@ -35,11 +35,18 @@ namespace GameScene.Handler
                 return;
             }
 
+            var spearmanHits = new HashSet<int>();
             foreach (GameEvent gameEvent in events)
             {
                 if (gameEvent is HitEvent hit)
                 {
-                    HandleHit(hit, world);
+                    var actor = PresentationWorld.Find(hit.actorId, world);
+                    bool animate = actor?.PrefabType != "ElectricSpearman" || spearmanHits.Add(hit.actorId);
+                    HandleHit(hit, world, animate);
+                }
+                else if (gameEvent is BubblePopEvent pop)
+                {
+                    PresentationWorld.Find(pop.actorId, world)?.PopBubble();
                 }
                 else if (gameEvent is ShockEvent shock)
                 {
@@ -99,7 +106,7 @@ namespace GameScene.Handler
             pose.PlayForDuration(isFan ? 0.4f : 0.5f);
         }
 
-        private static void HandleHit(HitEvent hit, PresentationWorld world)
+        private static void HandleHit(HitEvent hit, PresentationWorld world, bool animateActor)
         {
             ServedObject target = PresentationWorld.Find(hit.targetId, world);
             if (target == null)
@@ -114,9 +121,12 @@ namespace GameScene.Handler
             ServedObject actor = PresentationWorld.Find(hit.actorId, world);
             if (actor != null)
             {
-                actor.FaceTowards(target.transform.position);
-                actor.GetComponent<GroundedUnitPoseController>()?.PlayHitPose();
-                actor.GetComponent<ThunderBirdFlightPresenter>()?.PlayHitPose();
+                if (animateActor)
+                {
+                    actor.FaceTowards(target.transform.position);
+                    actor.GetComponent<GroundedUnitPoseController>()?.PlayHitPose();
+                    actor.GetComponent<ThunderBirdFlightPresenter>()?.PlayHitPose();
+                }
                 HitKnockback.Play(target, actor.transform.position);
             }
 
@@ -142,7 +152,8 @@ namespace GameScene.Handler
                 return;
             }
 
-            hitEffect.PlayHitFrom(actor.GetActualTransform().position);
+            string effectName = actor.PrefabType == "RockMage" ? "RockMageImpact" : "HitEffect";
+            hitEffect.PlayHitFrom(actor.GetActualTransform().position, effectName);
         }
 
         private static void HandleShock(ShockEvent shock, PresentationWorld world)

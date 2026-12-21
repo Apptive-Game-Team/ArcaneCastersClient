@@ -14,7 +14,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1123237681839364873, guid: 550ed1f13bef81345a06de40fca34e72, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1123237681839364873, guid: 550ed1f13bef81345a06de40fca34e72, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.67
       objectReference: {fileID: 0}
     - target: {fileID: 1123237681839364873, guid: 550ed1f13bef81345a06de40fca34e72, type: 3}
       propertyPath: m_LocalPosition.x
@@ -26,7 +30,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3236186942533972465, guid: 550ed1f13bef81345a06de40fca34e72, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.05
+      value: 1.37
       objectReference: {fileID: 0}
     - target: {fileID: 3293512053745346964, guid: 550ed1f13bef81345a06de40fca34e72, type: 3}
       propertyPath: m_LocalPosition.x
@@ -127,11 +131,11 @@ MonoBehaviour:
   headRenderer: {fileID: 7300000000000000002}
   segmentSprite: {fileID: 21300000, guid: a4b34b0ec80b44ac94c30a0743d6db33, type: 3}
   tailSprite: {fileID: 21300000, guid: 908684ec0ad4490c8aa0a6a2d281d0b0, type: 3}
-  segmentCount: 5
-  segmentSpacing: 1.2
-  segmentScale: 1
+  segmentCount: 4
+  segmentSpacing: 0.8
+  segmentScale: 0.67
   tailScaleRatio: 0.6
-  slitherAmplitude: 0.25
+  slitherAmplitude: 0.17
   slitherSpeed: 4.5
   slitherPhaseStep: 1
   maxLeanDegrees: 55

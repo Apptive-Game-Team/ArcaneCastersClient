@@ -49,7 +49,9 @@ namespace GameScene
         /// <summary>필드에 몸을 남기는 마법(유닛, 건물)만 자리를 검사한다.</summary>
         public static bool ChecksOverlap(CombinedMagicData magic)
         {
-            return magic != null && MagicCastKinds.LeavesBody(magic.castKind);
+            return magic != null &&
+                   (MagicCastKinds.LeavesBody(magic.castKind) ||
+                    (magic.castKind == MagicCastKind.Drop && magic.serverName == "rock_turret"));
         }
 
         /// <summary>

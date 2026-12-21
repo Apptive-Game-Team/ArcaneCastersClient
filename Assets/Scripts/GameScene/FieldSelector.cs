@@ -152,7 +152,7 @@ namespace GameScene
             // 마우스 아래 바닥점은 비행 유닛이나 카메라 기울기 때문에 실제 시전 위치와 다르다.
             // 바닥에 그리는 도형은 발자국(y 를 바닥 높이로)만 쓰고, 높이는 aimHeight 로 따로 들고 있다가
             // grounded: false lane 의 공중 선에만 쓴다. 유닛과 건물을 놓는 마법은 클릭도 바닥을 보내므로 제외한다.
-            bool snapsToUnit = !MagicCastKinds.LeavesBody(magicData.castKind) && Selectable.Hovered != null;
+            bool snapsToUnit = !PlacementPreview.ChecksOverlap(magicData) && Selectable.Hovered != null;
             float aimHeight = mouseWorldPos.y;
             if (snapsToUnit)
             {
@@ -224,7 +224,7 @@ namespace GameScene
 
             // 유닛과 건물은 누른 유닛 자리로 끌려가지 않고 마우스가 가리키는 바닥에 놓인다. 그 밖의 마법은
             // 유닛을 누르면 Selectable 이 그 유닛 자리로 보낸다.
-            bool leavesBody = MagicCastKinds.LeavesBody(magicData.castKind);
+            bool leavesBody = PlacementPreview.ChecksOverlap(magicData);
             if (leavesBody ? PointerInputUtility.IsPointerOverUi() : PointerInputUtility.IsPointerOverUiOrSelectable())
             {
                 return;

@@ -21,6 +21,14 @@
   [`#29`](https://github.com/Apptive-Game-Team/theevilent/pull/29)에 기록했다.
   이후에는 최신 `main`을 다시 확인해 새로 추가된 파일을 반영한다.
 
+## 검토 중
+
+| 런타임 리소스 | 검수 근거 | 비고 |
+| --- | --- | --- |
+| `RockGolemGuard01–04.png` | 이슈 #777, 스프라이트 비교표 | 256×244 RGBA, 기존 PPU와 하단 중앙 피벗. 가드 보행 4장, 기존 공격 프레임 보존. |
+| `SaplingGolem.png`, `SaplingGolemWalk01–02.png`, `SaplingGolemAttack01.png` | 이슈 #777, 스프라이트 비교표 | 192×192 RGBA, 150 PPU와 하단 중앙 피벗. 과성장용 중간 단계 프리팹. |
+| `SnaredFrame01–06.png`, `RockMageShard.png` | 이슈 #777, 스프라이트 비교표 | 속박 6장 및 돌 마법사 전용 돌탄. |
+
 ## 완료
 
 | 런타임 리소스 | 웹사이트/검수 근거 | 비고 |
@@ -47,9 +55,8 @@
 | `RockGolemWalk01–08.png`, `RockGolemWalk04To05.png`, `RockGolemRecover01–03.png` | 클라이언트 이슈 #514 | 256×244, PPU 100, Bottom Center. 보행 9장 중 4번과 5번 사이에 먼 발을 들어 앞으로 내미는 자세가 들어간다. 지면 이동 0.66칸마다 보행 한 바퀴. 펀치 복귀 3장을 추가해 기존 0.2초 안에서 재생한다. |
 | `RockRemnant.png` | `game-assets/rock-remnant.webp` | 사망 후 이동 방해 잔해 |
 | `EarthCall.png` | 클라이언트 PR #181 검수 | 돌 골렘 재사용 이미지를 돌무더기 각성 마법 전용 아트로 교체. `MasterStyleKey.png`·`RockGolem.png`·`ArcaneImpact.png` 고정 앵커를 사용한 2.5D cut-paper 효과다. v2는 내용 비율이 1.01이라 기존 0.89보다 넓어 반려했고, v3는 생성물 0.867·최종 내용 207x238로 원본 212x238과 2.4% 이내다. 최종 256x244 RGBA, Bottom Center, 바닥 여백 0px, 네 모서리 alpha 0, 투명 60.8%, 불투명 픽셀의 magenta 잔색 0, 64px 실루엣 검수 완료 |
-| `TitanRemnant.png` | 클라이언트 이슈 #593 재작업 검수 | 거신의 잔해 본체 |
-| `TitanFist.png` | 클라이언트 이슈 #593 재작업 검수 | 주변 적 위치에서 솟구치는 거대한 돌주먹 |
-| `BrickGolemSlamFist01–04.png` | 클라이언트 이슈 #712 | 180×247 RGBA, PPU 100, 하단 중앙 피벗. 하강 두 자세와 지면 접촉, 여진을 기존 내려찍기 시간에 맞춰 재생한다. |
+| `TitanRemnant.png` | B안 적용 | 한쪽 팔로 땅을 짚은 고대 석상의 잔해 |
+| `TitanFist.png` | B안 적용 | 본체와 같은 녹색 띠를 새긴 돌주먹 (106×143px, 90 PPU) |
 | `LightningTadpole.png` | `concept-art/lightning-tadpole.webp` | 차원 유랑종 폭풍편 방향 적용 |
 | `MagmaSpirit.png` | `concept-art/magma-spirit-idle.webp` | 기본 자세 |
 | `MagmaSpiritSpawn01–04.png`, `MagmaSpiritWalk01–08.png`, `MagmaSpiritCast01–04.png` | 클라이언트 PR (이슈 #638) | 256×253 RGBA, PPU 80, 하단 중앙 피벗. 지면 돌파 4장, 양발 보행 8장, 주먹 소환 자세 4장. |
@@ -264,6 +271,7 @@
 | `Resources/Projectiles/wind.png`, `wind_totem_flow_02.png`–`wind_totem_flow_08.png` | `WindTotem.prefab`의 `Wind` SpriteRenderer | 클라이언트 이슈 #475. 승인한 민트색 다면체 바람 8프레임 연결. 512×91 RGBA, PPU 140, 중앙 피벗. `SpriteFrameAnimator`가 0.175초 간격으로 1.4초간 반복한다. Unity 플레이 검수 대기 |
 | `Effect/AreaOfEffect/RallyZone.png`, `RallyZoneEmber01–08.png` | `RallyingTotem.prefab`의 `RallyZone` SpriteRenderer | 클라이언트 이슈 #534. 기존 돌 고리의 알파와 512×512 RGBA, PPU 400, 중앙 피벗을 기준으로 불빛 여덟 장을 그렸다. 실효 범위의 크기를 고정하고 0.22초 간격으로 불빛을 이어 표시한다. 실제 경기 검수 대기 |
 | `Effect/AreaOfEffect/RepairAura.png`, `RepairAuraLight02–06.png` | `RepairTotem.prefab`의 `RepairAura` SpriteRenderer | 클라이언트 이슈 #536. 512×512 RGBA, PPU 400, 중앙 피벗과 같은 알파를 가진 잎 불빛 여섯 장. 바깥 잎끝을 중심에서 약 252px에 정렬했다. `effect_radius` 값에 따라 고리를 XZ 바닥에 배치하고 0.28초 간격으로 재생한다. 실제 경기 검수 대기 |
+| `Effect/AreaOfEffect/BurnAuraWave01–06.png` | `FireSpirit.prefab`, `MagmaSpirit.prefab`의 `BurnAuraWave` | 클라이언트 이슈 #779. 256×256 RGBA, PPU 400, 중앙 피벗. 발화, 확산, 불길, 잦아듦, 불씨, 소멸 여섯 장. `sub_attack_range`에 맞춰 1초마다 지면 파동을 그린다. 실제 경기 검수 대기 |
 
 #### `wind.png` 을 세 번 만에 미룬 이유
 

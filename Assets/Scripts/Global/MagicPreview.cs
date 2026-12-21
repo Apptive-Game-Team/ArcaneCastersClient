@@ -115,7 +115,8 @@ namespace Global
                     }
                     foreach (var projectile in frame.objects.projectile ?? Array.Empty<GameScene.Dto.Projectile.ProjectileDto>())
                         if (checkedProjectiles.Add(projectile.type) && projectile.type != "SpiritBombBeam" && projectile.type != "ShockOverloadSecondary" &&
-                            projectile.type != "BoulderStrikeImpact" && ProjectileSpawner.GetPrefab(projectile.type) == null)
+                            projectile.type != "BoulderStrikeImpact" && !GameScene.Object.Projectile.HealingProjectile.Supports(projectile.type) &&
+                            ProjectileSpawner.GetPrefab(projectile.type) == null)
                             throw new InvalidOperationException($"Missing runtime projectile: {projectile.type}");
                 }
             }
@@ -150,7 +151,8 @@ namespace Global
             ground.transform.SetParent(stage.transform, false);
             ground.transform.localPosition = new Vector3(6f, -0.1f, 5f);
             ground.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            ground.transform.localScale = new Vector3(20f, 20f, 1f);
+            float groundSize = magicId == "tornado_strike" ? 28f : 20f;
+            ground.transform.localScale = new Vector3(groundSize, groundSize, 1f);
             ground.GetComponent<MeshRenderer>().sharedMaterial = groundMaterial;
             Destroy(ground.GetComponent<Collider>());
             var cameraObject = new GameObject("PreviewCamera");
@@ -231,8 +233,14 @@ namespace Global
             Rect rect = output.rectTransform.rect;
             previewCamera.aspect = rect.height > 0f ? Mathf.Max(0.5f, rect.width / rect.height) : 16f / 9f;
             float halfHeight = Mathf.Max(3.5f, 6.5f / previewCamera.aspect) / viewZoom;
+            // Keep the lifted target and the full charge path inside both viewports.
+            bool lift = magicId == "tornado_strike";
+            bool charge = magicId == "storm_stag";
+            if (lift || charge) halfHeight *= 1.15f;
             previewCamera.fieldOfView = 2f * Mathf.Atan(halfHeight / (12f * Mathf.Sqrt(2f))) * Mathf.Rad2Deg;
             previewCamera.transform.localPosition = new Vector3(5.5f, 12f, -6f) + previewCamera.transform.up * (viewZoom > 1f ? 0.55f : 0f);
+            if (lift) previewCamera.transform.localPosition += Vector3.right * 0.55f + previewCamera.transform.up * 0.95f;
+            if (charge) previewCamera.transform.localPosition += Vector3.right * 0.4f;
             previewCamera.Render();
         }
 

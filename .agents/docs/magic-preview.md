@@ -56,3 +56,5 @@ fixture; preserve water/leaf trails, Crater landing fields, remnants and energy.
 AOE fixtures require multiple same-attack victims, not just two final HP decreases.
 Inspect animated impact captures at both hover/book sizes: trigger-only fixture
 colliders don't extend body-edge CombatRange and close sprites can obscure hits.
+
+When changing team presentation, check will_o_wisp before and after conversion. The HP bar and sprite outline must both match the new owner. Updating only the bar left a blue outline around a converted red ally.

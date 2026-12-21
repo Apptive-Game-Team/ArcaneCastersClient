@@ -62,6 +62,7 @@ namespace Data.GameConfig
                 var stats = parameters
                     .Where(parameter => IsSameName(parameter.gameObjectName, objectName))
                     .Where(parameter => !HiddenParams.Contains(parameter.paramName))
+                    .Where(parameter => parameter.paramName != "duration" || !IsSameName(magic.serverName, "tower"))
                     .GroupBy(parameter => parameter.paramName)
                     .Select(group => group.First())
                     .OrderBy(parameter => GetDisplayOrder(parameter.paramName))
