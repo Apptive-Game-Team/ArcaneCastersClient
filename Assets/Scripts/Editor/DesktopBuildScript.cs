@@ -40,11 +40,15 @@ public static class DesktopBuildScript
         if (Directory.Exists(root) && Directory.EnumerateFileSystemEntries(root).Any())
             throw new IOException("Use an empty dedicated build directory");
         PlaygroundBuildGuard.Validate();
-        int previousArchitecture = PlayerSettings.GetArchitecture(BuildTargetGroup.Standalone);
+        // Unity 2022.3 reads the Mac CPU selection from the OSXUniversal build settings.
+        bool mac = target == BuildTarget.StandaloneOSX;
+        string previousArchitecture = mac
+            ? EditorUserBuildSettings.GetPlatformSettings("Standalone", "OSXUniversal", "Architecture")
+            : null;
         try
         {
-            if (target == BuildTarget.StandaloneOSX)
-                PlayerSettings.SetArchitecture(BuildTargetGroup.Standalone, 1);
+            if (mac)
+                EditorUserBuildSettings.SetPlatformSettings("Standalone", "OSXUniversal", "Architecture", "ARM64");
             string path = target == BuildTarget.StandaloneOSX ? root : Path.Combine(root, executable);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
@@ -67,7 +71,8 @@ public static class DesktopBuildScript
         }
         finally
         {
-            PlayerSettings.SetArchitecture(BuildTargetGroup.Standalone, previousArchitecture);
+            if (mac)
+                EditorUserBuildSettings.SetPlatformSettings("Standalone", "OSXUniversal", "Architecture", previousArchitecture ?? "");
         }
     }
 

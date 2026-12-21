@@ -51,8 +51,11 @@ jobs:
       - name: Check updater executable layout
         run: |
           test -f build/desktop/ArcaneCasters.app/Contents/MacOS/ArcaneCasters
-          format=$(file -b build/desktop/ArcaneCasters.app/Contents/MacOS/ArcaneCasters)
-          [[ "$format" == *arm64* && "$format" != *x86_64* ]]
+          for binary in MacOS/ArcaneCasters Frameworks/UnityPlayer.dylib; do
+            format=$(file -b "build/desktop/ArcaneCasters.app/Contents/$binary")
+            echo "$binary: $format"
+            [[ "$format" == *arm64* && "$format" != *x86_64* ]]
+          done
           python3 - <<'PY'
           import plistlib
           from pathlib import Path
