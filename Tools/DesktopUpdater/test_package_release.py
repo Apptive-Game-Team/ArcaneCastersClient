@@ -28,6 +28,12 @@ class PackagingTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_intel_mac_marker_is_rejected(self):
+        marker = self.root / "arcane-install.json"
+        marker.write_text(marker.read_text().replace("win-x64", "osx-x64"))
+        with self.assertRaisesRegex(ValueError, "Unsupported platform"):
+            release.marker(self.root)
+
     def test_manifest_archive_and_config(self):
         release.prepare(self.root, self.helper, "example/public-game")
         archive, manifest = release.pack(self.root, self.base / "out", "example/public-game", "v1.2.3")

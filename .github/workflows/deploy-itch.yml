@@ -28,6 +28,7 @@ jobs:
           - target: StandaloneOSX
             channel: osx
             pushPath: build/StandaloneOSX
+            buildMethod: DesktopBuildScript.BuildItchMac
           - target: StandaloneLinux64
             channel: linux
             pushPath: build/StandaloneLinux64
@@ -98,6 +99,7 @@ jobs:
         with:
           unityVersion: 2022.3.22f1
           targetPlatform: ${{ matrix.target }}
+          buildMethod: ${{ matrix.buildMethod }}
           customParameters: ${{ steps.build_defines.outputs.CUSTOM_PARAMS }}
 
       # unity-builder runs Unity inside a Docker container as root, so the whole
@@ -115,7 +117,12 @@ jobs:
       # notarized; Gatekeeper has to be bypassed manually on first launch.
       - name: Restore macOS executable bit
         if: matrix.target == 'StandaloneOSX'
-        run: chmod -R +x ${{ matrix.pushPath }}/*.app/Contents/MacOS
+        run: |
+          executable=(build/StandaloneOSX/*.app/Contents/MacOS/*)
+          test "${#executable[@]}" -eq 1
+          format=$(file -b "${executable[0]}")
+          [[ "$format" == *arm64* && "$format" != *x86_64* ]]
+          chmod -R +x ${{ matrix.pushPath }}/*.app/Contents/MacOS
 
       # unity-builder names the Linux player after buildName, which defaults to
       # the target name, and Unity appends .x86_64 on some versions. Check both

@@ -60,7 +60,6 @@ jobs:
         include:
           - { rid: win-x64, target: StandaloneWindows64, folder: ArcaneCasters }
           - { rid: linux-x64, target: StandaloneLinux64, folder: ArcaneCasters }
-          - { rid: osx-x64, target: StandaloneOSX, folder: ArcaneCasters.app }
           - { rid: osx-arm64, target: StandaloneOSX, folder: ArcaneCasters.app }
     steps:
       - uses: jlumbroso/free-disk-space@v1.3.1
@@ -148,7 +147,6 @@ jobs:
         include:
           - { rid: win-x64, runner: ubuntu-latest, folder: ArcaneCasters }
           - { rid: linux-x64, runner: ubuntu-latest, folder: ArcaneCasters }
-          - { rid: osx-x64, runner: macos-latest, folder: ArcaneCasters.app }
           - { rid: osx-arm64, runner: macos-latest, folder: ArcaneCasters.app }
     steps:
       - uses: actions/checkout@v4
@@ -180,6 +178,7 @@ jobs:
           set -euo pipefail
           APP=build/desktop/ArcaneCasters.app
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Contents/Info.plist")" = ArcaneCasters
+          test "$(lipo -archs "$APP/Contents/MacOS/ArcaneCasters")" = arm64
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict "$APP"
       - name: Package installer and update payload
@@ -217,8 +216,8 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           set -euo pipefail
-          test "$(find release-assets -name '*.zip' | wc -l)" -eq 8
-          test "$(find release-assets -name '*.json' | wc -l)" -eq 4
+          test "$(find release-assets -name '*.zip' | wc -l)" -eq 6
+          test "$(find release-assets -name '*.json' | wc -l)" -eq 3
           # No --clobber: published payloads must remain immutable.
           gh release upload "$TAG" release-assets/*.zip
           gh release upload "$TAG" release-assets/*.json
@@ -314,7 +313,6 @@ jobs:
             fi
           }
 
-          MAC=$(asset_url "-osx-x64.zip")
           ARM=$(asset_url "-osx-arm64.zip")
           WIN=$(asset_url "-win-x64.zip")
           LINUX=$(asset_url "-linux-x64.zip")
@@ -325,9 +323,10 @@ jobs:
             echo '<!-- release-links:start -->'
             echo '## 📦 다운로드'
             echo
+            echo '> v1.10.0 이하 데스크톱 버전에서는 자동 업데이트로 이 릴리스를 찾을 수 없습니다. 아래 파일로 한 번 다시 설치해 주세요. macOS는 Apple Silicon만 지원합니다.'
+            echo
             echo '| 플랫폼 | 링크 |'
             echo '| --- | --- |'
-            echo "| 🍎 macOS Intel | ${MAC:-$FAILED} |"
             echo "| 🍎 macOS Apple Silicon | ${ARM:-$FAILED} |"
             echo "| 🪟 Windows | ${WIN:-$FAILED} |"
             echo "| 🐧 Linux | ${LINUX:-$FAILED} |"

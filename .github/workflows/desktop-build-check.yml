@@ -17,12 +17,8 @@ concurrency:
 
 jobs:
   macos:
-    name: Build ${{ matrix.rid }}
+    name: Build osx-arm64
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        rid: [osx-x64, osx-arm64]
     steps:
       - uses: actions/checkout@v4
       - uses: jlumbroso/free-disk-space@v1.3.1
@@ -37,8 +33,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: Library
-          key: Library-${{ matrix.rid }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-${{ matrix.rid }}-
+          key: Library-osx-arm64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-osx-arm64-
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -51,11 +47,12 @@ jobs:
           buildsPath: build
           buildMethod: DesktopBuildScript.Build
           versioning: None
-          customParameters: -desktopPlatform ${{ matrix.rid }} -desktopBuildPath build/desktop/ArcaneCasters.app -logFile -
+          customParameters: -desktopPlatform osx-arm64 -desktopBuildPath build/desktop/ArcaneCasters.app -logFile -
       - name: Check updater executable layout
         run: |
           test -f build/desktop/ArcaneCasters.app/Contents/MacOS/ArcaneCasters
-          file build/desktop/ArcaneCasters.app/Contents/MacOS/ArcaneCasters | grep '${{ matrix.rid == 'osx-arm64' && 'arm64' || 'x86_64' }}'
+          format=$(file -b build/desktop/ArcaneCasters.app/Contents/MacOS/ArcaneCasters)
+          [[ "$format" == *arm64* && "$format" != *x86_64* ]]
           python3 - <<'PY'
           import plistlib
           from pathlib import Path
