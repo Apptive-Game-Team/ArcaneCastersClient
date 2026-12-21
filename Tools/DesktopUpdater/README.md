@@ -24,9 +24,12 @@ macOS requires Apple Silicon. Windows 11 on Arm uses the x64 player and helper
 under emulation, independently of the local server architecture.
 
 **One-time migration** — Clients through v1.10.0 check for 12 files including
-Intel Mac assets on every OS. They cannot discover releases with only the nine
-supported files. On Windows, Linux and Apple Silicon, close the old client and
-install the new full ZIP in a fresh directory once. Existing releases stay intact.
+Intel Mac assets on every OS. The first complete stable release after v1.10.0
+publishes clearly labeled retirement notices under the three legacy Intel names.
+The status JSON contains no install URL. Intel clients cannot complete their
+version check. Windows, Linux and Apple Silicon users can update to this release
+and then to the latest. Older clients see only 20 releases. If the transition
+has left that window, install the latest full ZIP once in a fresh directory.
 
 From the `client` directory, for example on Windows:
 

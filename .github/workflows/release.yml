@@ -202,6 +202,12 @@ jobs:
           pattern: desktop-release-*
           path: release-assets
           merge-multiple: true
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          path: source
+          persist-credentials: false
+          sparse-checkout: Tools/DesktopUpdater
       - name: Upload payloads before advertising updates
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -211,8 +217,15 @@ jobs:
           set -euo pipefail
           test "$(find release-assets -name '*.zip' | wc -l)" -eq 6
           test "$(find release-assets -name '*.json' | wc -l)" -eq 3
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[]' |
+            python3 source/Tools/DesktopUpdater/legacy_transition.py "$TAG" notices
           # No --clobber: published payloads must remain immutable.
           gh release upload "$TAG" release-assets/*.zip
+          if [[ -d notices ]]; then
+            for file in notices/*; do
+              gh release upload "$TAG" "$file#Intel Mac support ended (notice only) - ${file##*/}"
+            done
+          fi
           gh release upload "$TAG" release-assets/*.json
 
   webgl:
@@ -316,7 +329,7 @@ jobs:
             echo '<!-- release-links:start -->'
             echo '## 📦 다운로드'
             echo
-            echo '> v1.10.0 이하 데스크톱 버전에서는 자동 업데이트로 이 릴리스를 찾을 수 없습니다. 아래 파일로 한 번 다시 설치해 주세요. macOS는 Apple Silicon만 지원합니다.'
+            echo '> macOS는 Apple Silicon만 지원합니다. osx-x64 파일이 있다면 Intel Mac 지원 종료 안내문입니다. 구버전에서 업데이트가 보이지 않으면 아래 설치 파일을 이용해 주세요.'
             echo
             echo '| 플랫폼 | 링크 |'
             echo '| --- | --- |'
