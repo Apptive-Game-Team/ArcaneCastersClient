@@ -65,10 +65,11 @@ printf %s osx-arm64 > build/helper-osx-arm64/updater-platform.txt
 For macOS use a build path ending in **ArcaneCasters.app**. Run `prepare` before
 signing the app and its embedded helper, then sign/notarize/staple as appropriate,
 then run `pack` without modifying the bundle afterwards. Preserve relative
-framework symlinks and executable modes; package macOS on macOS. Windows builds
-may also be signed after preparation. The release workflow runs free ad-hoc signing on a native macOS runner after
-preparation, then verifies the bundle before and after ZIP extraction. It does
-not provide Apple Developer ID signing or notarization. Windows remains unsigned.
+framework symlinks and executable modes. Ubuntu runs sign_macos.sh with a
+SHA-256 pinned rcodesign after preparation, then compares the extracted update
+to the signed bundle. This is ad-hoc signing without Developer ID or notarization.
+Use the Desktop updater macOS smoke test workflow with a published version tag
+for Apple's codesign checks and native updater tests. Windows remains unsigned.
 
 ## GitHub Releases
 

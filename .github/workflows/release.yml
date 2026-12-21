@@ -147,7 +147,7 @@ jobs:
         include:
           - { rid: win-x64, runner: ubuntu-latest, folder: ArcaneCasters }
           - { rid: linux-x64, runner: ubuntu-latest, folder: ArcaneCasters }
-          - { rid: osx-arm64, runner: macos-latest, folder: ArcaneCasters.app }
+          - { rid: osx-arm64, runner: ubuntu-latest, folder: ArcaneCasters.app }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -176,11 +176,7 @@ jobs:
         if: startsWith(matrix.rid, 'osx-')
         run: |
           set -euo pipefail
-          APP=build/desktop/ArcaneCasters.app
-          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Contents/Info.plist")" = ArcaneCasters
-          test "$(lipo -archs "$APP/Contents/MacOS/ArcaneCasters")" = arm64
-          codesign --force --deep --sign - "$APP"
-          codesign --verify --deep --strict "$APP"
+          bash Tools/DesktopUpdater/sign_macos.sh build/desktop/ArcaneCasters.app Resources/Data/StreamingAssets/DesktopUpdater/ArcaneUpdater
       - name: Package installer and update payload
         env:
           FOLDER: ${{ matrix.folder }}
@@ -189,10 +185,7 @@ jobs:
       - name: Verify signature survives ZIP extraction
         if: startsWith(matrix.rid, 'osx-')
         run: |
-          mkdir verify-app
-          unzip -q release-assets/*-update.zip -d verify-app
-          mv verify-app ArcaneCasters.app
-          codesign --verify --deep --strict ArcaneCasters.app
+          bash Tools/DesktopUpdater/check_macos_zip.sh build/desktop/ArcaneCasters.app release-assets/*-update.zip
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-release-${{ matrix.rid }}

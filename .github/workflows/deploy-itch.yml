@@ -111,18 +111,9 @@ jobs:
       - name: Take ownership of the build output
         run: sudo chown -R "$(id -u):$(id -g)" build
 
-      # A macOS player built on Linux comes out without the executable bit on
-      # the binary inside the .app, and butler preserves what it is given, so
-      # the upload would refuse to launch. The build is also unsigned and not
-      # notarized; Gatekeeper has to be bypassed manually on first launch.
-      - name: Restore macOS executable bit
+      - name: Ad-hoc sign Apple Silicon player
         if: matrix.target == 'StandaloneOSX'
-        run: |
-          executable=(build/StandaloneOSX/*.app/Contents/MacOS/*)
-          test "${#executable[@]}" -eq 1
-          format=$(file -b "${executable[0]}")
-          [[ "$format" == *arm64* && "$format" != *x86_64* ]]
-          chmod -R +x ${{ matrix.pushPath }}/*.app/Contents/MacOS
+        run: bash Tools/DesktopUpdater/sign_macos.sh build/StandaloneOSX/StandaloneOSX.app
 
       # unity-builder names the Linux player after buildName, which defaults to
       # the target name, and Unity appends .x86_64 on some versions. Check both

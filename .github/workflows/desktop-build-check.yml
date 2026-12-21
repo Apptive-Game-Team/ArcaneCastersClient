@@ -6,6 +6,8 @@ on:
       - 'Assets/Scripts/Editor/DesktopBuildScript.cs'
       - '.github/workflows/desktop-build-check.yml'
       - '.github/workflows/release.yml'
+      - 'Tools/DesktopUpdater/*.sh'
+      - 'Tools/DesktopUpdater/package_release.py'
   workflow_dispatch:
 
 permissions:
@@ -63,3 +65,18 @@ jobs:
           with (root / 'Contents/Info.plist').open('rb') as source:
               assert plistlib.load(source)['CFBundleExecutable'] == 'ArcaneCasters'
           PY
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Prepare, sign and check the packaged Mac update on Linux
+        run: |
+          set -euo pipefail
+          sudo chown -R "$(id -u):$(id -g)" build
+          app=build/desktop/ArcaneCasters.app
+          dotnet publish Tools/DesktopUpdater/DesktopUpdater.csproj -c Release -r osx-arm64 --self-contained true -o build/helper
+          echo osx-arm64 > build/helper/updater-platform.txt
+          python3 Tools/DesktopUpdater/package_release.py prepare --install-root "$app" --helper build/helper --repository "$GITHUB_REPOSITORY"
+          bash Tools/DesktopUpdater/sign_macos.sh "$app" Resources/Data/StreamingAssets/DesktopUpdater/ArcaneUpdater
+          version=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1],encoding="utf-8-sig"))["version"])' "$app/Contents/Resources/arcane-install.json")
+          python3 Tools/DesktopUpdater/package_release.py pack --install-root "$app" --output release-assets --repository "$GITHUB_REPOSITORY" --tag "v$version"
+          bash Tools/DesktopUpdater/check_macos_zip.sh "$app" release-assets/*-update.zip
