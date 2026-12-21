@@ -46,7 +46,7 @@ namespace WordOnline.Tests
             Assert.IsFalse(data.FindProperty("loop").boolValue);
             var magma = Resources.Load<GameObject>("Prefabs/MagmaSpirit");
             Assert.IsTrue(magma.GetComponentsInChildren<MonoBehaviour>(true)
-                .Any(c => c != null && c.GetType().Name == "IdleAuraEffect"));
+                .Any(c => c != null && c.GetType().Name == "BurnAuraWave"));
         }
 
         [Test]
