@@ -28,6 +28,7 @@ namespace WordOnline.Tests
         private static AudioClip Clip(string material) => Resources.Load<AudioClip>("Sound/Game/Hit/" + material + "_onhit_1");
 
         [TestCase("TreeGolem", "WoodHit")]
+        [TestCase("SaplingGolem", "WoodHit")]
         [TestCase("BeanShooter", "WoodHit")]
         [TestCase("PveCorruptedVineSpirit", "WoodHit")]
         [TestCase("LifeTree", "WoodHit")]

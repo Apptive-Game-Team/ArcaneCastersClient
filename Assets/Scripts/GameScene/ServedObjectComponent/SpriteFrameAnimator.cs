@@ -1,10 +1,12 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GameScene.ServedObjectComponent
 {
     public class SpriteFrameAnimator : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer spriteRenderer;
+        [SerializeField] private Image image;
         [SerializeField] private Sprite[] frames;
         [SerializeField] private float frameInterval = 0.12f;
         [SerializeField] private bool loop = true;
@@ -69,7 +71,7 @@ namespace GameScene.ServedObjectComponent
 
         private void ApplyFrame(int index)
         {
-            if (!spriteRenderer || frames == null || frames.Length == 0)
+            if ((!spriteRenderer && !image) || frames == null || frames.Length == 0)
             {
                 return;
             }
@@ -78,7 +80,8 @@ namespace GameScene.ServedObjectComponent
             Sprite frame = frames[frameIndex];
             if (frame)
             {
-                spriteRenderer.sprite = frame;
+                if (spriteRenderer) spriteRenderer.sprite = frame;
+                if (image) image.sprite = frame;
             }
         }
     }

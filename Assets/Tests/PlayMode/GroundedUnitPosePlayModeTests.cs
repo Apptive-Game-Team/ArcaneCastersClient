@@ -20,7 +20,7 @@ namespace WordOnline.Tests
         public IEnumerator TreeGolemWalksAtBothTickRatesAndShowsTheHitBeforeRecovery() => CheckBothTickRates("TreeGolem", 8);
 
         [UnityTest]
-        public IEnumerator RockGolemWalksAtBothTickRatesAndShowsTheHitBeforeRecovery() => CheckBothTickRates("RockGolem", 9);
+        public IEnumerator RockGolemWalksAtBothTickRatesAndShowsTheHitBeforeRecovery() => CheckBothTickRates("RockGolem", 4);
 
         [UnityTest]
         public IEnumerator BeanShooterWalksAtBothTickRatesAndFiresWithTheBean() =>
@@ -202,6 +202,57 @@ namespace WordOnline.Tests
         }
 
         [UnityTest]
+        public IEnumerator PullChargeGaugeDisplaysCompletedAndPartialCells()
+        {
+            var root = new GameObject("Pull charge gauge test");
+            try
+            {
+                var world = root.AddComponent(Runtime("GameScene.Object.PresentationWorld"));
+                ApplyObjects(world, @"{""create"":[{""id"":81,""type"":""EvilEnt"",""master"":""LeftPlayer"",""position"":{""x"":4,""z"":5}}]}");
+                Component actor = (Component)world.GetType().GetMethod("FindById").Invoke(world, new object[] { 81 });
+                var bar = actor.GetComponentsInChildren<MonoBehaviour>(true).Single(component =>
+                    component.GetType().Name == "ServedObjectGaugeBar" &&
+                    (string)component.GetType().GetField("gaugeCategory", Private).GetValue(component) == "PULL_CHARGES");
+                yield return null;
+                ApplyObjects(world, @"{""update"":[{""id"":81,""position"":{""x"":4,""z"":5},""gauges"":[{""category"":""PULL_CHARGES"",""value"":1.5,""maxValue"":3}]}]}");
+                var cells = (UnityEngine.UI.Image[])bar.GetType().GetField("chargeSegments", Private).GetValue(bar);
+                Assert.That(cells, Has.Length.EqualTo(3));
+                Assert.That(cells[0].rectTransform.anchorMax.x, Is.EqualTo(1f));
+                Assert.That(cells[1].rectTransform.anchorMax.x, Is.EqualTo(.5f));
+                Assert.That(cells[2].rectTransform.anchorMax.x, Is.EqualTo(0f));
+                ApplyObjects(world, @"{""update"":[{""id"":81,""position"":{""x"":4,""z"":5},""gauges"":[{""category"":""PULL_CHARGES"",""value"":3,""maxValue"":3}]}]}");
+                Assert.That(cells.All(cell => cell.enabled && cell.rectTransform.anchorMax.x == 1f), Is.True);
+            }
+            finally
+            {
+                Object.Destroy(root);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ElectricSpearmanChainDrawsFromFirstEnemyToSecondEnemy()
+        {
+            var root = new GameObject("Chain test");
+            try
+            {
+                var world = root.AddComponent(Runtime("GameScene.Object.PresentationWorld"));
+                ApplyObjects(world, @"{""projectile"":[{""type"":""ElectricSpearmanChain"",""duration"":0.15,""start"":{""targetType"":""position"",""x"":2,""y"":0.5,""z"":5},""end"":{""targetType"":""position"",""x"":4,""y"":0.5,""z"":5}}]}");
+                var beam = world.transform.Find("PresentationContent/ElectricSpearmanChain");
+                Assert.That(beam, Is.Not.Null);
+                var lines = beam.GetComponentsInChildren<LineRenderer>();
+                Assert.That(lines, Has.Length.EqualTo(2));
+                Assert.That(lines[0].positionCount, Is.EqualTo(7));
+                Assert.That(lines[0].GetPosition(0), Is.EqualTo(new Vector3(2, .5f, 5)));
+                Assert.That(lines[0].GetPosition(6), Is.EqualTo(new Vector3(4, .5f, 5)));
+                yield return null;
+            }
+            finally
+            {
+                Object.Destroy(root);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator RockMageTwinsShareOneMuzzlePerMageAndPerPacket()
         {
             var root = new GameObject("RockMage packet test");
@@ -221,7 +272,7 @@ namespace WordOnline.Tests
                 Assert.That(first.GetComponent("HoppingMotionController"), Is.Null);
                 Assert.That(first.GetComponent("AttackSpriteSwapController"), Is.Null);
                 Transform[] Shots() => world.GetComponentsInChildren<Transform>()
-                    .Where(child => child.name == "RockShot(Clone)").ToArray();
+                    .Where(child => child.name == "RockMageShot(Clone)").ToArray();
 
                 ApplyObjects(world, "{\"projectile\":[" + string.Join(",", RockShot(41, 43), RockShot(41, 44),
                     RockShot(42, 44), RockShot(42, 44)) + "]}");
@@ -278,7 +329,7 @@ namespace WordOnline.Tests
                 sync.Invoke(syncer, new[] { current, pending });
 
                 rocks = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
-                    .Where(child => child.name == "RockShot(Clone)").ToArray();
+                    .Where(child => child.name == "RockMageShot(Clone)").ToArray();
                 Assert.That(rocks, Has.Length.EqualTo(2));
                 var find = container.GetType().GetMethod("FindById");
                 var mage = (Component)find.Invoke(container, new object[] { 62 });

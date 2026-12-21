@@ -21,6 +21,14 @@
   [`#29`](https://github.com/Apptive-Game-Team/theevilent/pull/29)에 기록했다.
   이후에는 최신 `main`을 다시 확인해 새로 추가된 파일을 반영한다.
 
+## 검토 중
+
+| 런타임 리소스 | 검수 근거 | 비고 |
+| --- | --- | --- |
+| `RockGolemGuard01–04.png` | 이슈 #777, 스프라이트 비교표 | 256×244 RGBA, 기존 PPU와 하단 중앙 피벗. 가드 보행 4장, 기존 공격 프레임 보존. |
+| `SaplingGolem.png`, `SaplingGolemWalk01–02.png`, `SaplingGolemAttack01.png` | 이슈 #777, 스프라이트 비교표 | 192×192 RGBA, 150 PPU와 하단 중앙 피벗. 과성장용 중간 단계 프리팹. |
+| `SnaredFrame01–06.png`, `RockMageShard.png` | 이슈 #777, 스프라이트 비교표 | 속박 6장 및 돌 마법사 전용 돌탄. |
+
 ## 완료
 
 | 런타임 리소스 | 웹사이트/검수 근거 | 비고 |

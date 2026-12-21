@@ -131,7 +131,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1359733579776
-    m_Localized: Rock Golem
+    m_Localized: "Rock Golem"
     m_Metadata:
       m_Items: []
   - m_Id: 1401391407104
@@ -347,7 +347,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 73104010000000000
-    m_Localized: Fire Lord Spirit
+    m_Localized: "Burning Ark"
     m_Metadata:
       m_Items: []
   - m_Id: 73104110000000000
@@ -460,6 +460,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 78337600000000000
     m_Localized: "Electric Spearman"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78337700000000000
+    m_Localized: "Sapling Golem"
     m_Metadata:
       m_Items: []
   references:
