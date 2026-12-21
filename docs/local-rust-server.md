@@ -9,11 +9,18 @@ static data and result-report contracts are unchanged.
 
 The archive is `local-server-{platform}.zip`, with a `.zip.sha256` sidecar.
 Inside it are `local-server/VERSION` and `local-server/ac-game[.exe]`.
-Platforms remain `windows-x64`, `macos-x64`, `macos-arm64`, and `linux-x64`.
+Platforms are `windows-x64`, `windows-arm64`, `macos-arm64`, and `linux-x64`.
 Flat extraction is also accepted. macOS/Linux installation restores executable
 permission on `ac-game` after extraction.
 
 Rust bundles live in `Application.persistentDataPath/local-server/bundles-rust/`.
+On Windows 11 on Arm the player and updater run under x64 emulation. The local
+server uses `windows-arm64` when advertised, otherwise `windows-x64`. A failed
+download or checksum check never triggers a switch to another binary.
+ARM64 servers use a sibling `bundles-rust-windows-arm64/` cache. The newest
+complete version wins across both caches, with ARM64 preferred on ties. Settings
+offers the native update even at the same version and restarts the server when
+the executable path changes. The existing x64 installation stays available.
 Existing Java bundles in `bundles/` are not selected or overwritten: Java and
 Rust release versions are independent. Static data, settings and pending results
 continue to use their existing paths. Users install the Rust bundle from the

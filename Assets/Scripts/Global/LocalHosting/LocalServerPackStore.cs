@@ -15,22 +15,13 @@ using UnityEngine.Networking;
 
 namespace Global.LocalHosting
 {
-    /// <summary>설치된 서버 묶음 하나.</summary>
-    public sealed class InstalledBundle
-    {
-        public string Version;
-
-        /// <summary><c>ac-game</c>(Windows는 <c>ac-game.exe</c>) 가 있는 폴더. 로컬 서버의 작업 directory 다.</summary>
-        public string Root;
-    }
-
     /// <summary>
     /// lobby <c>GET /api/offline-pack</c> 응답을 들고, 정적 데이터 파일과 서버 묶음 설치를 맡는다.
     ///
     /// <list type="bullet">
     /// <item>정적 데이터는 작으므로 lobby 의 <c>staticVersion</c> 이 다르면 로비에 들어올 때 자동으로 받는다.</item>
     /// <item>Rust 서버 묶음은 설정 화면의 버튼으로만 받는다. zip 과 <c>.sha256</c> 을 받아 확인한 뒤
-    /// <c>bundles-rust/&lt;version&gt;/</c> 에 풀고, 새 묶음이 확인될 때까지 이전 묶음을 지우지 않는다.</item>
+    /// 아키텍처별 캐시에 풀고, 새 묶음이 확인될 때까지 이전 묶음을 지우지 않는다.</item>
     /// </list>
     /// </summary>
     public class LocalServerPackStore : MonoBehaviour
@@ -177,53 +168,22 @@ namespace Global.LocalHosting
 
         // ─── 설치된 묶음 ─────────────────────────────────────────────────────
 
-        /// <summary>
-        /// <c>bundles-rust/</c> 아래에서 가장 높은 version 의 온전한 묶음. 설치 중 임시 폴더(<c>.</c> 로 시작)는 보지 않는다.
-        /// </summary>
-        public InstalledBundle FindInstalledBundle()
-        {
-            if (!Directory.Exists(LocalServerPaths.BundlesDir)) return null;
+        public InstalledBundle FindInstalledBundle() =>
+            LocalServerBundle.FindInstalled(LocalServerPaths.Root, LocalServerPlatform.PlatformKey);
 
-            InstalledBundle best = null;
-            foreach (string directory in Directory.GetDirectories(LocalServerPaths.BundlesDir))
+        public bool IsUpdateAvailable(InstalledBundle installed) =>
+            Latest?.localServer?.OffersUpdate(LocalServerPlatform.PlatformKey, installed) == true;
+
+        /// <summary>실행할 아키텍처의 이전 버전만 정리한다. Windows에서 실행 파일이 잠기기 전에 호출한다.</summary>
+        public void DeleteOtherBundles(InstalledBundle installed)
+        {
+            string cache = LocalServerBundle.CacheDirectory(LocalServerPaths.Root, installed.Platform);
+            if (!Directory.Exists(cache)) return;
+
+            foreach (string directory in Directory.GetDirectories(cache))
             {
                 string version = Path.GetFileName(directory);
-                if (string.IsNullOrEmpty(version) || version.StartsWith(".")) continue;
-
-                string root = ResolveBundleRoot(directory);
-                if (root == null) continue;
-
-                if (best == null || LocalHostingRules.CompareVersions(version, best.Version) > 0)
-                {
-                    best = new InstalledBundle { Version = version, Root = root };
-                }
-            }
-
-            return best;
-        }
-
-        /// <summary>lobby 가 알려 준 최신 version 이 설치된 것보다 높으면 true.</summary>
-        public bool IsUpdateAvailable(InstalledBundle installed)
-        {
-            string latest = Latest?.localServer?.version;
-            if (string.IsNullOrEmpty(latest)) return false;
-            if (string.IsNullOrEmpty(LocalServerPlatform.PlatformKey)) return false;
-            if (string.IsNullOrEmpty(Latest.localServer.AssetUrl(LocalServerPlatform.PlatformKey))) return false;
-            return installed == null || LocalHostingRules.CompareVersions(latest, installed.Version) > 0;
-        }
-
-        /// <summary>
-        /// <paramref name="keepVersion"/> 이외의 묶음을 지운다. 로컬 서버가 이전 묶음으로 돌고 있으면 Windows 에서는
-        /// 파일이 잠겨 지워지지 않으므로, 서버를 띄우기 전에 부른다. 못 지운 폴더는 다음에 다시 시도한다.
-        /// </summary>
-        public void DeleteOtherBundles(string keepVersion)
-        {
-            if (!Directory.Exists(LocalServerPaths.BundlesDir)) return;
-
-            foreach (string directory in Directory.GetDirectories(LocalServerPaths.BundlesDir))
-            {
-                string version = Path.GetFileName(directory);
-                if (version == keepVersion) continue;
+                if (version == installed.Version) continue;
 
                 try
                 {
@@ -271,7 +231,8 @@ namespace Global.LocalHosting
             string failure = null;
 
             LocalServerRelease release = Latest?.localServer;
-            string platform = LocalServerPlatform.PlatformKey;
+            string platform = release?.SelectPlatform(LocalServerPlatform.PlatformKey);
+            string cache = LocalServerBundle.CacheDirectory(LocalServerPaths.Root, platform);
             string assetUrl = release?.AssetUrl(platform);
             string version = release?.version;
 
@@ -348,7 +309,7 @@ namespace Global.LocalHosting
             {
                 InstallProgress = 0.95f;
                 Changed?.Invoke();
-                stagingPath = Path.Combine(LocalServerPaths.BundlesDir, "." + version + "-staging");
+                stagingPath = Path.Combine(cache, "." + version + "-staging");
                 string zip = zipPath;
                 string staging = stagingPath;
                 Task extractTask = Task.Run(() => Extract(zip, staging));
@@ -384,11 +345,11 @@ namespace Global.LocalHosting
                     }
                     else
                     {
-                        failure = PromoteStaging(stagingPath, version);
+                        string target = Path.Combine(cache, version);
+                        failure = PromoteStaging(stagingPath, target);
                         if (failure == null)
                         {
-                            string target = Path.Combine(LocalServerPaths.BundlesDir, version);
-                            installed = new InstalledBundle { Version = version, Root = ResolveBundleRoot(target) };
+                            installed = new InstalledBundle { Version = version, Platform = platform, Root = ResolveBundleRoot(target) };
                             stagingPath = null;
                         }
                     }
@@ -408,9 +369,8 @@ namespace Global.LocalHosting
             InstallFinished?.Invoke(installed);
         }
 
-        private static string PromoteStaging(string stagingPath, string version)
+        private static string PromoteStaging(string stagingPath, string target)
         {
-            string target = Path.Combine(LocalServerPaths.BundlesDir, version);
             try
             {
                 // 같은 version 을 다시 설치하는 경우다. 그 묶음으로 서버가 돌고 있으면 Windows 에서 지우지 못하고 실패한다.

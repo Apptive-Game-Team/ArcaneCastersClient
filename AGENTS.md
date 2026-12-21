@@ -169,6 +169,9 @@ Before changing desktop builds or packaging, read `Tools/DesktopUpdater/README.m
 The macOS executable follows `productName`, not the output `.app` filename.
 Normalize the built executable and `CFBundleExecutable` before signing; changing
 `productName` instead moves existing preferences and auth storage.
+For GitHub desktop updates, clients through v1.10.0 check every platform's
+assets before selecting their own manifest. Removing a platform therefore
+requires a migration notice for users on every remaining platform.
 
 `PlayerSettings.bundleVersion`, serialized as `bundleVersion` in
 `ProjectSettings/ProjectSettings.asset`, is the client's single version source.

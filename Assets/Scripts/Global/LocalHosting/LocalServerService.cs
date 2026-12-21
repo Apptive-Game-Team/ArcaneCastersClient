@@ -121,7 +121,7 @@ namespace Global.LocalHosting
 
             if (Host.IsRunning)
             {
-                bool bundleChanged = Host.BundleVersion != installed.Version;
+                bool bundleChanged = Host.BundleVersion != installed.Version || Host.BundleRoot != installed.Root;
 
                 // 기동할 때 넣은 정적 데이터가 lobby 가 지금 요구하는 것과 다르고, 맞는 파일이 생겼으면 다시 띄운다.
                 string wanted = PackStore.Latest?.staticVersion;
@@ -143,7 +143,7 @@ namespace Global.LocalHosting
                 return;
             }
 
-            if (!PackStore.Installing) PackStore.DeleteOtherBundles(installed.Version);
+            if (!PackStore.Installing) PackStore.DeleteOtherBundles(installed);
             Host.StartServer(installed.Root, installed.Version, staticPath);
         }
 

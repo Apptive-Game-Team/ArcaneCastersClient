@@ -6,6 +6,9 @@ on:
       - 'Assets/Scripts/Editor/DesktopBuildScript.cs'
       - '.github/workflows/desktop-build-check.yml'
       - '.github/workflows/release.yml'
+      - 'Tools/DesktopUpdater/*.sh'
+      - 'Tools/DesktopUpdater/verify_macos.py'
+      - 'Tools/DesktopUpdater/package_release.py'
   workflow_dispatch:
 
 permissions:
@@ -17,12 +20,8 @@ concurrency:
 
 jobs:
   macos:
-    name: Build ${{ matrix.rid }}
+    name: Build osx-arm64
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        rid: [osx-x64, osx-arm64]
     steps:
       - uses: actions/checkout@v4
       - uses: jlumbroso/free-disk-space@v1.3.1
@@ -37,8 +36,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: Library
-          key: Library-${{ matrix.rid }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-${{ matrix.rid }}-
+          key: Library-osx-arm64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-osx-arm64-
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -51,11 +50,15 @@ jobs:
           buildsPath: build
           buildMethod: DesktopBuildScript.Build
           versioning: None
-          customParameters: -desktopPlatform ${{ matrix.rid }} -desktopBuildPath build/desktop/ArcaneCasters.app -logFile -
+          customParameters: -desktopPlatform osx-arm64 -desktopBuildPath build/desktop/ArcaneCasters.app -logFile -
       - name: Check updater executable layout
         run: |
           test -f build/desktop/ArcaneCasters.app/Contents/MacOS/ArcaneCasters
-          file build/desktop/ArcaneCasters.app/Contents/MacOS/ArcaneCasters | grep '${{ matrix.rid == 'osx-arm64' && 'arm64' || 'x86_64' }}'
+          for binary in MacOS/ArcaneCasters Frameworks/UnityPlayer.dylib; do
+            format=$(file -b "build/desktop/ArcaneCasters.app/Contents/$binary")
+            echo "$binary: $format"
+            [[ "$format" == *arm64* && "$format" != *x86_64* ]]
+          done
           python3 - <<'PY'
           import plistlib
           from pathlib import Path
@@ -63,3 +66,18 @@ jobs:
           with (root / 'Contents/Info.plist').open('rb') as source:
               assert plistlib.load(source)['CFBundleExecutable'] == 'ArcaneCasters'
           PY
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Prepare, sign and check the packaged Mac update on Linux
+        run: |
+          set -euo pipefail
+          sudo chown -R "$(id -u):$(id -g)" build
+          app=build/desktop/ArcaneCasters.app
+          dotnet publish Tools/DesktopUpdater/DesktopUpdater.csproj -c Release -r osx-arm64 --self-contained true -o build/helper
+          echo osx-arm64 > build/helper/updater-platform.txt
+          python3 Tools/DesktopUpdater/package_release.py prepare --install-root "$app" --helper build/helper --repository "$GITHUB_REPOSITORY"
+          bash Tools/DesktopUpdater/sign_macos.sh "$app" Resources/Data/StreamingAssets/DesktopUpdater/ArcaneUpdater
+          version=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1],encoding="utf-8-sig"))["version"])' "$app/Contents/Resources/arcane-install.json")
+          python3 Tools/DesktopUpdater/package_release.py pack --install-root "$app" --output release-assets --repository "$GITHUB_REPOSITORY" --tag "v$version"
+          bash Tools/DesktopUpdater/check_macos_zip.sh "$app" release-assets/*-update.zip

@@ -333,7 +333,7 @@ namespace Global
             return "linux-x64";
 #else
             return System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
-                System.Runtime.InteropServices.Architecture.Arm64 ? "osx-arm64" : "osx-x64";
+                System.Runtime.InteropServices.Architecture.Arm64 ? "osx-arm64" : throw new PlatformNotSupportedException("macOS requires Apple Silicon");
 #endif
         }
 
