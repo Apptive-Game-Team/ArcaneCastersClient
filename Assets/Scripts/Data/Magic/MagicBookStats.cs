@@ -1,63 +1,34 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
-using Data.GameConfig;
 using Data.Localization;
-using Global.Serialization;
-using UnityEngine;
+using Newtonsoft.Json.Linq;
 
 namespace Data.Magic
 {
     internal static class MagicBookStats
     {
-        [Serializable]
-        private sealed class Layout
+        private static string Text(JObject row, string field)
         {
-            public string[] exclude = Array.Empty<string>();
-            public Dictionary<string, Row> replace = new();
-            public Row[] add = Array.Empty<Row>();
-        }
-
-        [Serializable]
-        private sealed class Row
-        {
-            public string label = null;
-            public string value = null;
-            public string unit = null;
-        }
-
-        private static Dictionary<string, Layout> layouts;
-        private static readonly Layout DefaultLayout = new();
-
-        private static Layout GetLayout(string name)
-        {
-            if (layouts == null)
-            {
-                var source = Resources.Load<TextAsset>("MagicBookStats");
-                if (source == null || !JsonCodec.TryDeserialize(source.text, out layouts))
-                {
-                    Debug.LogWarning("마법서 표시 설정을 읽지 못해 기본 능력치를 표시합니다.");
-                    layouts = new Dictionary<string, Layout>();
-                }
-            }
-
-            return name != null && layouts.TryGetValue(name, out var layout) && layout != null
-                ? layout : DefaultLayout;
+            var token = row?[field];
+            return token?.Type == JTokenType.String ? (string)token : null;
         }
 
         public static async Task<string> BuildAsync(CombinedMagicData data, bool includeMana)
         {
-            var layout = GetLayout(data.serverName);
+            var layout = data.displayStats as JObject;
+            var exclude = layout?["exclude"] as JArray;
+            var replace = layout?["replace"] as JObject;
             var rows = new List<string>();
             var units = new Dictionary<string, string>();
 
-            async Task Add(string key, string value, string unit = null)
+            async Task<bool> Add(string key, string value, string unit = null)
             {
                 if (string.IsNullOrWhiteSpace(value) || value.Contains("—") || value.Contains("$("))
-                    return;
+                    return false;
                 string label = await LocaleUtils.GetStringAsync("MagicBook", key);
                 if (string.IsNullOrWhiteSpace(label) || label == key)
-                    return;
+                    return false;
                 if (!string.IsNullOrEmpty(unit))
                 {
                     if (!units.TryGetValue(unit, out string suffix))
@@ -66,27 +37,32 @@ namespace Data.Magic
                         units[unit] = suffix;
                     }
                     if (string.IsNullOrEmpty(suffix) || suffix == "unit." + unit)
-                        return;
+                        return false;
                     value += suffix;
                 }
                 rows.Add($"{label}: {value}");
+                return true;
             }
 
             // 기본 행의 순서를 유지하면서 지정한 속성만 덮어쓴다.
             async Task Stat(string parameter, string label = null, string unit = null, int minimum = 0)
             {
-                if (Array.IndexOf(layout.exclude, parameter) >= 0)
-                    return;
-                layout.replace.TryGetValue(parameter, out Row change);
-                string value;
-                if (change?.value != null)
-                    value = MagicBookDetailText.Expand(data, change.value);
-                else if (MagicBookDetailText.TryRead(data, parameter, out float raw) && raw > minimum)
-                    value = MagicBookDetailText.Format(raw);
-                else
+                if (exclude?.Any(item => item.Type == JTokenType.String && (string)item == parameter) == true)
                     return;
 
-                await Add("stat." + (change?.label ?? label ?? parameter), value, change?.unit ?? unit);
+                var change = replace?[parameter] as JObject;
+                string template = Text(change, "value");
+                string original = MagicBookDetailText.TryRead(data, parameter, out float raw) && raw > minimum
+                    ? MagicBookDetailText.Format(raw) : null;
+                if (change != null)
+                {
+                    string value = template == null ? original : MagicBookDetailText.Expand(data, template);
+                    if (await Add("stat." + (Text(change, "label") ?? label ?? parameter),
+                        value, Text(change, "unit") ?? unit))
+                        return;
+                }
+
+                await Add("stat." + (label ?? parameter), original, unit);
             }
 
             if (includeMana)
@@ -106,54 +82,17 @@ namespace Data.Magic
             if (unit || building)
                 await Stat("quantity", "summons", minimum: 1);
 
-            foreach (Row row in layout.add)
+            if (layout?["add"] is JArray additions)
             {
-                if (row?.label != null && row.value != null)
-                    await Add("stat." + row.label, MagicBookDetailText.Expand(data, row.value), row.unit);
+                foreach (var entry in additions)
+                {
+                    if (entry is JObject row && Text(row, "label") is string label &&
+                        Text(row, "value") is string template)
+                        await Add("stat." + label, MagicBookDetailText.Expand(data, template), Text(row, "unit"));
+                }
             }
 
             return string.Join("\n", rows);
-        }
-
-        // 서버에서 여러 값으로 계산하는 항목은 설명과 능력치 표가 같은 계산을 사용한다.
-        public static bool TryCalculate(CombinedMagicData data, string key, out float result)
-        {
-            bool Read(string parameter, out float value) => MagicBookDetailText.TryRead(data, parameter, out value);
-            int Battery(string parameter, int fallback) => Read(parameter, out float value) ? (int)value : fallback;
-            int Capacity() => Math.Max(1, Battery("battery_capacity", 600));
-            int Percent() => Math.Min(100, Math.Max(0, Battery("battery_initial_percent", 30)));
-
-            switch (key)
-            {
-                case "healLimit" when Read("damage", out float heal):
-                    result = Math.Max(0, -(int)heal);
-                    return true;
-                case "capacity":
-                    result = Capacity();
-                    return true;
-                case "initial":
-                    result = (long)Capacity() * Percent() / 100;
-                    return true;
-                case "percent":
-                    result = Percent();
-                    return true;
-                case "charge":
-                    result = Math.Max(0, Battery("battery_charge_per_second", 50));
-                    return true;
-                case "lifetime" when Read("hp", out float hp) && Read("attack_interval", out float interval)
-                                     && Read("damage", out float decay) && decay > 0:
-                    result = (int)((double)hp * interval / decay);
-                    return true;
-                case "groundLock" when Read("damage", out float damage):
-                    result = (float)Math.Floor((int)damage * 0.5f + 0.5f);
-                    return true;
-                case "largeFlame" when GameParameterResolver.TryGetObjectParameter("dragon_flame", "damage", out float flame):
-                    result = (int)flame * 2;
-                    return true;
-                default:
-                    result = 0;
-                    return false;
-            }
         }
     }
 }

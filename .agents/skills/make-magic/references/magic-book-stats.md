@@ -15,9 +15,42 @@ Use this for a new magic, balance review or display-only change.
    Use the relevant current parameter data. Record the source and version of
    example numbers. Old fixtures can differ from the client cache.
 3. Start with the output of `Assets/Scripts/Data/Magic/MagicBookStats.cs`.
-   If the default already says what the player needs, omit the magic from
-   `Assets/Resources/MagicBookStats.json`. For exceptions, edit just that
-   server name. Preserve other overrides in the same entry.
+   Leave display_stats NULL when defaults suffice. For exceptions, preserve
+   unrelated properties and use the database register-game-object skill.
+
+## Storage and rollout
+
+Use a new versioned Flyway migration in the database repository. The
+initial seed is `V140_20261221__add_magic_book_display_stats.sql`. Each
+`magics.display_stats` JSONB value is the document for **one** magic.
+SQL NULL gives the default rows. Never wrap a row in its magic name.
+The lobby returns the object as `displayStats` from `GET /api/data/magics`.
+Unity caches the document with the magic and reads live parameter values
+when rendering. There is no local layout file. Change `updated_at` on each
+changed magic or versioned clients may keep old settings.
+
+For an existing document, preserve unrelated keys. Example of replacing
+one existing formula in a later migration:
+
+```sql
+WITH patch AS (
+    SELECT id, jsonb_set(display_stats, '{calculations,largeFlame}',
+        '["mul",["trunc","$(dragon_flame:damage)"],2]'::jsonb) AS doc
+    FROM magics WHERE name = 'dragon_tower'
+)
+UPDATE magics AS m
+SET display_stats = patch.doc, updated_at = now()
+FROM patch
+WHERE m.id = patch.id AND m.display_stats IS DISTINCT FROM patch.doc;
+```
+
+`jsonb_set` needs the parent object to exist. For a first document,
+set the whole JSONB value. Check the intended magic exists and re-read the
+result. Keep `add` ordered and merge it explicitly because JSONB concatenation
+replaces arrays. Use a new migration to clear a document with SQL NULL.
+Apply schema and seed before the lobby and client. Deploy new units,
+localization keys or operators before using them in later DB-only changes.
+Never change `indicator` or combat data to change a display row.
 
 ## Default rows and exceptions
 
@@ -62,9 +95,29 @@ Detailed descriptions can use `$(self:attack_interval)초` in Korean and
 sentence. Keep `summary.*` short and free of numbers and tokens per the
 localization guide. Never copy unexpanded placeholders into bot text.
 
-`$(calc:key)` invokes `MagicBookStats.TryCalculate`. Templates do not evaluate
-arithmetic. Use a server parameter whenever possible. Add a tested calculation
-only when the simulation derives a value. Match defaults, rounding and bounds.
+Use `$(calc:key)` to read a named expression from this magic's `calculations`
+object. Names are local to one document. An expression is a JSON number,
+a complete reference string, or a prefix array. For example,
+`["mul","$(dragon_flame:damage)",2]` has two operands. Never use executable
+code or an inline arithmetic string. Use a formatted string only in `value`.
+
+| Operation | Arguments after the operator |
+| --- | --- |
+| `add`, `sub`, `mul`, `div`, `min`, `max` | Two numbers, evaluated in order. Division by zero is invalid. |
+| `abs`, `floor`, `ceil`, `trunc`, `round` | One number. Round uses floor(x + 0.5), including negative ties. |
+| `clamp` | Value, lower bound, upper bound. Lower must not exceed upper. |
+| `fallback` | Expression, alternate expression if the first fails. Zero is valid. |
+
+Nest arrays and refer to other calculations with `$(calc:other)`. Keep each
+evaluation within 16 nesting levels below the root and 128 visited nodes,
+including references. Use acyclic definitions. Unknown operations, missing
+inputs, non-finite results and exhausted limits are invalid. A failed
+replacement retains the default if available. An invalid added row is skipped.
+A failed reference in prose appears as `—`. The Unity interpreter is
+`Assets/Scripts/Data/Magic/MagicBookFormula.cs`. Keep arithmetic consistent
+with server truncation, bounds and defaults. These formulas only affect text.
+
+Examples from the seed migration follow. These names have no special meaning to Unity.
 
 | Key | Simulation rule |
 | --- | --- |
@@ -77,22 +130,23 @@ only when the simulation derives a value. Match defaults, rounding and bounds.
 
 ## Worked settings
 
-The examples below are independent extracts of the same top-level JSON object.
+Each example is the complete display_stats value for a single row.
 
 ### Dragon tower and its projectile
 
 ```json
 {
-  "dragon_tower": {
-    "replace": {
-      "attack_interval": {"label": "launchInterval"}
-    },
-    "add": [
-      {"label": "flameDamage", "value": "$(dragon_flame:damage)"},
-      {"label": "largeFlame", "value": "$(calc:largeFlame)"},
-      {"label": "flameSpeed", "value": "$(dragon_flame:speed)"},
-      {"label": "blastRadius", "value": "1"}
-    ]
+  "replace": {
+    "attack_interval": {"label":"launchInterval"}
+  },
+  "add": [
+    {"label":"flameDamage","value":"$(dragon_flame:damage)"},
+    {"label":"largeFlame","value":"$(calc:largeFlame)"},
+    {"label":"flameSpeed","value":"$(dragon_flame:speed)"},
+    {"label":"blastRadius","value":"1"}
+  ],
+  "calculations": {
+    "largeFlame": ["mul",["trunc","$(dragon_flame:damage)"],2]
   }
 }
 ```
@@ -108,16 +162,21 @@ large-unit hit is 60. Change the input to 37 and expect 74 without editing JSON.
 
 ```json
 {
-  "healing_totem": {
-    "replace": {
-      "damage": {"label": "healLimit", "value": "$(calc:healLimit)"},
-      "attack_interval": {"label": "healInterval"}
-    },
-    "add": [
-      {"label": "batteryCapacity", "value": "$(calc:capacity)"},
-      {"label": "initialCharge", "value": "$(calc:initial) ($(calc:percent)%)"},
-      {"label": "chargeRate", "value": "$(calc:charge)", "unit": "perSecond"}
-    ]
+  "replace": {
+    "damage": {"label":"healLimit","value":"$(calc:healLimit)"},
+    "attack_interval": {"label":"healInterval"}
+  },
+  "add": [
+    {"label":"batteryCapacity","value":"$(calc:capacity)"},
+    {"label":"initialCharge","value":"$(calc:initial) ($(calc:percent)%)"},
+    {"label":"chargeRate","value":"$(calc:charge)","unit":"perSecond"}
+  ],
+  "calculations": {
+    "healLimit": ["max",0,["mul",-1,["trunc","$(self:damage)"]]],
+    "capacity": ["max",1,["trunc",["fallback","$(self:battery_capacity)",600]]],
+    "percent": ["clamp",["trunc",["fallback","$(self:battery_initial_percent)",30]],0,100],
+    "initial": ["floor",["div",["mul","$(calc:capacity)","$(calc:percent)"],100]],
+    "charge": ["max",0,["trunc",["fallback","$(self:battery_charge_per_second)",50]]]
   }
 }
 ```
@@ -131,16 +190,14 @@ Both consume only HP actually restored. Capacity 600 at 30% starts at 180.
 
 ```json
 {
-  "wind_totem": {
-    "exclude": [
-      "damage",
-      "attack_interval"
-    ],
-    "add": [
-      {"label": "duration", "value": "$(calc:lifetime)", "unit": "seconds"},
-      {"label": "pushArea", "value": "$(self:push_range_x) × $(self:push_range_z)"},
-      {"label": "pushInterval", "value": "0.5", "unit": "seconds"}
-    ]
+  "exclude": ["damage","attack_interval"],
+  "add": [
+    {"label":"duration","value":"$(calc:lifetime)","unit":"seconds"},
+    {"label":"pushArea","value":"$(self:push_range_x) × $(self:push_range_z)"},
+    {"label":"pushInterval","value":"0.5","unit":"seconds"}
+  ],
+  "calculations": {
+    "lifetime": ["trunc",["div",["mul","$(self:hp)","$(self:attack_interval)"],"$(self:damage)"]]
   }
 }
 ```
@@ -153,11 +210,13 @@ the range. Keep literal values in sync with Rust constants in `Shot`,
 
 ## Validate
 
-1. Parse the JSON and check duplicate keys, parameter spelling, label and unit
+1. Run the database migration checks and verify the lobby returns an object.
+   Round-trip the response through JsonCodec and check a legacy cache.
+   Parse the JSON and check duplicate keys, parameter spelling, label and unit
    IDs in both locales. Check the exact rendered names, units and row order.
    Test a magic without overrides and a magic with exclusions, replacement
    and added rows. Confirm no raw keys, partial values or duplicate mana.
-2. Run Unity Edit Mode `MagicBookStatsTests.DefaultsAndOverridesFollowCurrentParameters`
+2. Run all Unity Edit Mode tests in `MagicBookStatsTests`
    and `CardHoverSummaryTests.EveryMagicHasShortNumericFreeTextInBothLocales`.
    Vary linked damage, asymmetric dimensions, zero charge and fractional time.
    Refresh the parameter list between cases to exercise cache invalidation.

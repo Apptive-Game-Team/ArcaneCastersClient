@@ -30,7 +30,7 @@ namespace Data.Magic
             return Combine(stats, description);
         }
 
-        private static readonly Regex Reference = new Regex(@"\$\(([a-zA-Z0-9_]+):([a-zA-Z0-9_]+)\)");
+        internal static readonly Regex Reference = new Regex(@"\$\(([a-zA-Z0-9_]+):([a-zA-Z0-9_]+)\)");
 
         internal static string Format(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
@@ -47,20 +47,23 @@ namespace Data.Magic
                 || GameParameterResolver.TryGetMagicParameter(data, parameter, out value);
         }
 
+        internal static bool TryResolve(CombinedMagicData data, string target, string key, out float value)
+        {
+            return target switch
+            {
+                "self" => TryRead(data, key, out value),
+                "calc" => MagicBookFormula.TryCalculate(data, key, out value),
+                _ => GameParameterResolver.TryGetObjectParameter(target, key, out value)
+            };
+        }
+
         internal static string Expand(CombinedMagicData data, string text)
         {
             return Reference.Replace(text, match =>
             {
                 string target = match.Groups[1].Value;
                 string parameter = match.Groups[2].Value;
-                float value;
-                bool found = target switch
-                {
-                    "self" => TryRead(data, parameter, out value),
-                    "calc" => MagicBookStats.TryCalculate(data, parameter, out value),
-                    _ => GameParameterResolver.TryGetObjectParameter(target, parameter, out value)
-                };
-                return found ? Format(value) : "—";
+                return TryResolve(data, target, parameter, out float value) ? Format(value) : "—";
             });
         }
 

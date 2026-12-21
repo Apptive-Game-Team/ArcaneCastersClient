@@ -1,6 +1,6 @@
 ---
 name: make-magic
-description: Create or update Unity magic names, descriptions, and MagicBook stat displays. Use for 마법서 능력치, 마법 설명, stat defaults and overrides, localized units, parameter references, linked projectiles, summon stats, and magic icons. Use make-prefab separately for runtime prefabs.
+description: Create or update Unity magic names, descriptions, and MagicBook stat displays. Use for 마법서 능력치, 마법 설명, DB-backed magics.display_stats defaults, calculations and overrides, localized units, parameter references, linked projectiles, summon stats, and magic icons. Use make-prefab separately for runtime prefabs.
 ---
 
 # Make Magic
@@ -9,6 +9,10 @@ Work from the Unity client root. For stat or description changes, read
 [MagicBook display settings](references/magic-book-stats.md) and
 [localization rules](../../docs/localization.md). For display-only work, follow
 the display guide directly and skip new-magic asset creation.
+
+For display exceptions, use the database repository’s `register-game-object`
+skill for a new Flyway migration. Keep default rows and translations in Unity.
+Use `displayStats` in the lobby payload. Never create a client-side layout copy.
 
 ## Scope
 

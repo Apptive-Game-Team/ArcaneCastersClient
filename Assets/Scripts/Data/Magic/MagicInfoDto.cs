@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 
 namespace Data.Magic
 {
@@ -32,6 +33,9 @@ namespace Data.Magic
         /// 옛 서버나 이 필드가 없는 마법에서는 null 이다.
         /// </summary>
         public MagicIndicatorDocument indicator;
+
+        // 표시 설정 하나의 형식이 달라도 마법 목록 전체를 읽을 수 있도록 원본을 보존한다.
+        public JToken displayStats;
 
         /// <summary>
         /// <c>magics.cast_kind</c>. Spawn(유닛), Summon(건물), Drop, Explosion, Shot 중 하나.
