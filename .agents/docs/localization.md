@@ -13,7 +13,7 @@ separate names from it with `Data.Util.StringUtils`:
 | Field | Transform | Example | Used for |
 | --- | --- | --- | --- |
 | `localizationKey` | `ToCamelCase` | `evilEnt` | key in the `Magic` string table (display name) |
-| `textLocalizationKey` | `ToSnakeCase` | `evil_ent` | key in the `MagicBook` string table (description) |
+| `textLocalizationKey` | `magic.text` or `ToSnakeCase` | `evil_ent` | key in the `MagicBook` string table (description) |
 | `resourceName` | `ToPascalCase` | `EvilEnt` | prefab and sprite name under `Assets/Resources` |
 
 The two localization keys are the trap: the same unit is `evilEnt` in one table
@@ -26,8 +26,8 @@ Both keys are read in two places, so check both:
 - `Assets/Scripts/DeckScene/DeckInfoMagicPopup.cs` — deck popup name and description.
 
 Each key is looked up in exactly one table with no fallback chain, so a missing
-row shows the raw key on screen. Neither table fails the build; the only way to
-notice is to look at the screen or to check the tables.
+name can show the raw key and a missing detail row produces empty text.
+Check the tables and rendered text because missing rows do not fail the build.
 
 Not every magic needs a `MagicBook` row — the `Magic` table is larger than the
 `MagicBook` table on purpose.
@@ -61,7 +61,8 @@ A `MagicBook` row describes what the magic does in the game, read from the game
 server code: how a spell reaches its target (a shot hits the first enemy in its
 path, a drop falls on the point), what it can hit (ground, air, buildings, the
 base), whether a unit moves and what it attacks, and side effects such as
-friendly fire. Numbers stay out because balance changes them.
+friendly fire. Use parameter references for changing values in detailed descriptions.
+Keep the bot copy free of unresolved client references.
 
 The game server's jev bot reads the English row to choose cards
 (`bot/magic-descriptions.properties` in the game repository is a copy of it), so
@@ -167,55 +168,11 @@ what Unity emits.
 
 ## MagicBook numeric references
 
-Use `$(self:damage)` in descriptions and summaries for the current magic,
-or `$(vine:damage)` for an explicit game object. Use snake_case names.
-Several objects can share a magic_id. The client checks the exact server
-name first for self, then the linked objects. A missing value displays —.
-Keep mana out of the stat list. CardManaCost.Of supplies both the book chip
-and the deck cost. Tidal Warhead uses the target it locked onto, even if it
-hits another enemy. Keep the ground multiplier and rounding in sync with
-TidalWarheadProjectile.
+Use `$(self:damage)` or `$(vine:damage)` in detailed descriptions.
+Keep `summary.*` entries free of values and placeholders.
 
 ## MagicBook stat layouts
 
-Edit `Assets/Resources/MagicBookStats.json` for per-magic exceptions. Omit
-the magic entirely to keep the defaults. Default rows use positive HP,
-damage, duration, attack range and attack interval. Explosions also show
-radius, units show speed, and units/buildings show quantities above one.
-
-- `exclude` hides default rows by parameter name. Exclusion wins over replacement.
-- `replace` modifies a default row in place. Omitted properties keep their defaults.
-  A label-only change still reads the original parameter. A replacement value can
-  read another object or a calculated value, including zero. Use `add` for a row
-  that the default rules never visit for that cast kind.
-- `add` appends rows in order. Use the same references as descriptions.
-  A missing reference hides the entire row, including multi-value rows.
-- Labels and units refer to `stat.<label>` and `unit.<unit>` in both MagicBook
-  locales. Time defaults to `seconds` on duration and attack_interval.
-  Set an empty unit to remove an inherited suffix.
-
-Example for a ground area (Y is height in WindPushComponent):
-
-```json
-{
-  "wind_totem": {
-    "exclude": ["damage", "attack_interval"],
-    "add": [
-      {"label": "duration", "value": "$(calc:lifetime)", "unit": "seconds"},
-      {"label": "pushArea", "value": "$(self:push_range_x) × $(self:push_range_z)"},
-      {"label": "pushInterval", "value": "0.5", "unit": "seconds"}
-    ]
-  }
-}
-```
-
-Use `$(calc:...)` only for formulas shared with the simulation. See
-`MagicBookStats.TryCalculate` for the available names. The totem and life
-tree spend only HP actually restored. The totem checks on a timer while
-the tree starts its cooldown after a successful heal.
-
-Check literal values against the Rust constants when changing Shot
-(impact radius and large-unit multiplier), WindPushComponent, ManaWellMob,
-FireLordSpiritPrefabInitializer or SpiritBombMagic/SpiritBombChannel.
-Projectile collider radii need not equal damage radii. In particular,
-`dragon_flame.radius` is a collider, while Shot uses its own explosion radius.
+See [MagicBook display settings](../skills/make-magic/references/magic-book-stats.md)
+for default rows, per-magic overrides, reference syntax, calculations, units,
+worked examples and validation.

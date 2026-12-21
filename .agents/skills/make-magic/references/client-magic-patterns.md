@@ -2,6 +2,8 @@
 
 Use this reference when you need exact client file examples for a new magic.
 
+For stat defaults, overrides and linked data, see [MagicBook display settings](magic-book-stats.md).
+
 ## Relevant files
 
 - `Assets/Scripts/Data/Magic/LocalCombinedMagicData.cs`
@@ -15,9 +17,9 @@ Use this reference when you need exact client file examples for a new magic.
 
 Current client data does not maintain a local magic recipe list. `LocalCombinedMagicData` builds display data from server-provided magic records and returns an empty list when no cached server payload is available:
 
-- `id`, server name, and recipe cards come from the server response.
-- `localizationKey` is derived with `StringUtils.ToCamelCase(serverRecipe.Name)`.
-- `resourceName` is derived with `StringUtils.ToPascalCase(serverRecipe.Name)`.
+- `id`, server name, and cast kind come from the server response.
+- `localizationKey` is derived with `StringUtils.ToCamelCase(magic.name)`.
+- `resourceName` is derived with `StringUtils.ToPascalCase(magic.name)`.
 - `CombinedMagicData.GetSprite()` loads `Assets/Resources/Game/sprites/{resourceName}.png`.
 
 For a new server magic named `Fire Lord Spirit`, the client-side localization/icon pattern is:

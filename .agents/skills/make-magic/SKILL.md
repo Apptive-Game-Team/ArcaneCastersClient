@@ -1,11 +1,14 @@
 ---
 name: make-magic
-description: Add or scaffold a new magic in this Unity client when the user asks to create a magic, add a magic, or wire a magic into the client. Use for requests that need Magic localization text and generated magic icon/sprite art for the current server-derived magic data flow. Use `make-prefab` separately when the request also includes runtime prefabs or prefab wiring.
+description: Create or update Unity magic names, descriptions, and MagicBook stat displays. Use for 마법서 능력치, 마법 설명, stat defaults and overrides, localized units, parameter references, linked projectiles, summon stats, and magic icons. Use make-prefab separately for runtime prefabs.
 ---
 
 # Make Magic
 
-Use this skill when adding a new magic to `word-online/dev/client`.
+Work from the Unity client root. For stat or description changes, read
+[MagicBook display settings](references/magic-book-stats.md) and
+[localization rules](../../docs/localization.md). For display-only work, follow
+the display guide directly and skip new-magic asset creation.
 
 ## Scope
 
@@ -26,7 +29,7 @@ magic-book entry, and one with neither shows its raw key.
 If the request includes prefab wiring, use `make-prefab` alongside this skill.
 If the request includes server work, only handle the client portion here.
 
-## Workflow
+## New magic workflow
 
 1. Inspect a nearby magic of the same family first.
 2. Treat magic recipe/display data as server-derived:
@@ -35,7 +38,7 @@ If the request includes server work, only handle the client portion here.
    - Do not edit `LocalCombinedMagicData.cs` for ordinary new-magic client work; it currently returns an empty list when no server payload is cached.
 3. Add a new localization key tuple to `Magic Shared Data.asset`.
 4. Add matching English and Korean localized values using the same `m_Id` in both locale assets.
-5. Add the magic-book description the same way across the three `MagicBook` tables.
+5. Add the detailed description and numeric-free hand summary in all three MagicBook tables. Check the default stats against the simulation and apply only the exceptions needed in [MagicBook display settings](references/magic-book-stats.md).
 6. If an icon/sprite image is needed, make the image before prefab validation:
    - Read and follow `.agents/skills/make-game-art/SKILL.md`.
    - Let `make-game-art` choose the selected master-style reference, faction
@@ -64,14 +67,9 @@ If the request includes server work, only handle the client portion here.
 - Reuse the same `m_Id` for the shared key row and both locale rows.
 - **The two table families use different key spellings.** `Magic Shared Data`
   keys are lower camel, for example `wallGolem`, because `CombinedMagicData`
-  derives `localizationKey` from the server name that way. `MagicBook Shared
-  Data` keys are the server name unchanged, for example `wall_golem`:
-  `MagicInfo.GetMagicBookKeyCandidates` tries `textLocalizationKey`, then
-  `serverName`, then the snake-cased key, then the camel key.
-- **Nothing fails loudly when a row is missing.** `MagicInfo.SetData` and
-  `DeckInfoMagicPopup` fall back to the key itself, so an untranslated magic
-  ships the string `wallGolem` to the player. Read the tables to check; do not
-  rely on an error.
+  derives `localizationKey` from the server name. MagicBook uses the optional
+  `magic.text` key or the snake_case server name. A missing detail row shows
+  no description. Summaries use `summary.<snake_case serverName>`.
 - Pick the next `m_Id` by continuing the pattern the table already uses. The two
   families number differently — `Magic Shared Data` runs in wide steps such as
   `78335500000000000`, `MagicBook Shared Data` runs `1000001` upward for magic
@@ -86,7 +84,7 @@ If the request includes server work, only handle the client portion here.
 
 ## Data Rules
 
-- Current pattern: `LocalCombinedMagicData` builds entries from server records. `id`, `serverName`, and recipe cards come from the server.
+- Current pattern: `LocalCombinedMagicData` builds entries from server records. `id`, `serverName`, and cast kind come from the server.
 - There is no local fallback magic recipe list. If the server payload is unavailable, `LocalCombinedMagicData.GetEffectiveDataList()` returns an empty list.
 - Current sprite lookup uses `CombinedMagicData.resourceName`, derived from the server name with PascalCase, under `Assets/Resources/Game/sprites`.
 - Current localization lookup uses `CombinedMagicData.localizationKey`, derived from the server name with lower camel case.
@@ -104,14 +102,16 @@ If the request includes server work, only handle the client portion here.
 - comparison Site and contact-sheet validation;
 - promotion into `.art/anchors/` and `Assets/`.
 
-`make-magic` owns localization and server-derived naming only.
+`make-magic` owns localization, server-derived naming and stat display settings.
 
 ## Validation
+
+- For stat changes, run the [display checks](references/magic-book-stats.md#validate).
 
 - Search for the new name key across `Assets/Localization` and confirm it
   appears in `Magic Shared Data` plus both `Magic` locale assets, and the
   description key in `MagicBook Shared Data` plus both `MagicBook` locale
-  assets. Six rows for one magic.
+  assets. Check the summary key and both translations too.
 - Confirm the expected server-derived localization key and PascalCase sprite filename. `LocalCombinedMagicData.cs` should normally remain unedited for a new magic.
 - If an image was created, confirm `make-game-art` validation passed and the
   approved sprite exists at `Assets/Resources/Game/sprites/<PascalCaseServerName>.png`.
