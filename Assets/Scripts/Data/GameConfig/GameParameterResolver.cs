@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Data.Magic;
 
@@ -8,25 +7,6 @@ namespace Data.GameConfig
 {
     public static class GameParameterResolver
     {
-        private static readonly string[] DisplayParamOrder =
-        {
-            "hp",
-            "damage",
-            "duration",
-            "radius",
-            "attack_range",
-            "attack_interval",
-            "speed",
-            "count",
-            "quantity",
-        };
-
-        private static readonly HashSet<string> HiddenParams = new()
-        {
-            "magic_id",
-            "mass"
-        };
-
         // FieldSelector는 필드 선택 중 매 프레임 range/radius를 조회한다. 아래 해석 로직은
         // parameters 전체를 몇 번씩 훑는 LINQ 파이프라인이라 프레임마다 돌리면 비용이 크므로
         // (magic, paramName)별 결과를 메모이즈한다. null 값은 "찾지 못함"을 뜻한다.
@@ -36,52 +16,6 @@ namespace Data.GameConfig
         // (gameObjectName, paramName)별 결과라 MagicParameterCache와는 키가 다르지만 무효화 규칙은 같다.
         private static readonly Dictionary<ObjectParameterKey, float?> ObjectParameterCache = new();
         private static IReadOnlyList<GameParameterData> cachedParameterSource;
-
-        public static string GetMagicDisplayStats(CombinedMagicData magic)
-        {
-            if (magic == null)
-            {
-                return string.Empty;
-            }
-
-            var parameters = ParametersDataSource.GetCachedParameters();
-            if (parameters == null || parameters.Count == 0)
-            {
-                return string.Empty;
-            }
-
-            var objectNames = GetObjectNamesForMagic(parameters, magic);
-            if (objectNames.Count == 0)
-            {
-                return string.Empty;
-            }
-
-            var blocks = new List<string>();
-            foreach (var objectName in objectNames)
-            {
-                var stats = parameters
-                    .Where(parameter => IsSameName(parameter.gameObjectName, objectName))
-                    .Where(parameter => !HiddenParams.Contains(parameter.paramName))
-                    .Where(parameter => parameter.paramName != "duration" || !IsSameName(magic.serverName, "tower"))
-                    .GroupBy(parameter => parameter.paramName)
-                    .Select(group => group.First())
-                    .OrderBy(parameter => GetDisplayOrder(parameter.paramName))
-                    .ThenBy(parameter => parameter.paramName)
-                    .ToList();
-
-                if (stats.Count == 0)
-                {
-                    continue;
-                }
-
-                var lines = stats
-                    .Select(parameter => $"{ToDisplayName(parameter.paramName)}: {FormatValue(parameter.value)}");
-
-                blocks.Add(string.Join("\n", lines));
-            }
-
-            return string.Join("\n\n", blocks);
-        }
 
         public static bool TryGetMagicParameter(CombinedMagicData magic, string paramName, out float value)
         {
@@ -246,25 +180,9 @@ namespace Data.GameConfig
                 .ToList();
         }
 
-        private static int GetDisplayOrder(string paramName)
-        {
-            var index = Array.IndexOf(DisplayParamOrder, paramName);
-            return index >= 0 ? index : DisplayParamOrder.Length;
-        }
-
         private static bool IsSameName(string left, string right)
         {
             return string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static string ToDisplayName(string value)
-        {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                return string.Empty;
-            }
-
-            return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value.Replace("_", " "));
         }
 
         private static string ToSnakeCase(string value)
@@ -287,13 +205,6 @@ namespace Data.GameConfig
             }
 
             return new string(chars.ToArray());
-        }
-
-        private static string FormatValue(float value)
-        {
-            return Math.Abs(value - Math.Round(value)) < 0.001f
-                ? ((int)Math.Round(value)).ToString(CultureInfo.InvariantCulture)
-                : value.ToString("0.##", CultureInfo.InvariantCulture);
         }
 
         /// <summary>
