@@ -158,8 +158,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000032
-    m_Localized: Raises a line of vines toward the target. The vines pass through
-      units, hitting and snaring ground enemies, buildings and bases along the way.
+    m_Localized: "Vines rise in a line toward the target, passing through units and dealing $(vine:damage) damage to ground enemies, buildings and bases in their path, snaring them."
     m_Metadata:
       m_Items: []
   - m_Id: 1000033
@@ -346,10 +345,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000058
-    m_Localized: Launches a homing warhead that locks onto the enemy nearest the
-      aimed spot, preferring air targets and using ground targets only if none are
-      flying. It explodes on the first enemy it touches, hurting enemies around the
-      blast, and hits harder against air targets.
+    m_Localized: "Tracks the flying enemy nearest your aim, or a ground enemy if none are flying. Explodes on first contact with an enemy. All enemies in the blast take $(self:damage) damage for an air lock or half that for a ground lock."
     m_Metadata:
       m_Items: []
   - m_Id: 1000059
@@ -939,6 +935,66 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1864750230507643
     m_Localized: "A self-healing golem that grows into a tree golem through Overgrowth."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507700
+    m_Localized: "Health"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507701
+    m_Localized: "Damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507702
+    m_Localized: "Damage per hit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507703
+    m_Localized: "Air lock damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507704
+    m_Localized: "Ground lock damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507705
+    m_Localized: "Blast radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507706
+    m_Localized: "Effect radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507707
+    m_Localized: "Duration (s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507708
+    m_Localized: "Attack range"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507709
+    m_Localized: "Attack interval (s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507710
+    m_Localized: "Impact interval (s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507711
+    m_Localized: "Move speed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507712
+    m_Localized: "Units summoned"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507713
+    m_Localized: "Meteor count"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507714
+    m_Localized: "Vine count"
     m_Metadata:
       m_Items: []
   references:

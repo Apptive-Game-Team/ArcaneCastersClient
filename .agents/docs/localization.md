@@ -164,3 +164,14 @@ pass should confirm the Localization Tables window shows the new row in both
 locales, that the magic book and deck popup render it, and that saving the
 tables produces no diff — a diff there means the hand-written YAML did not match
 what Unity emits.
+
+## MagicBook numeric references
+
+Use `$(self:damage)` in descriptions and summaries for the current magic,
+or `$(vine:damage)` for an explicit game object. Use snake_case names.
+Several objects can share a magic_id. The client checks the exact server
+name first for self, then the linked objects. A missing value displays —.
+Keep mana out of the stat list. CardManaCost.Of supplies both the book chip
+and the deck cost. Tidal Warhead uses the target it locked onto, even if it
+hits another enemy. Keep the ground multiplier and rounding in sync with
+TidalWarheadProjectile.

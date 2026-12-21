@@ -851,6 +851,66 @@ MonoBehaviour:
     m_Key: summary.sapling_golem
     m_Metadata:
       m_Items: []
+  - m_Id: 1864750230507700
+    m_Key: stat.hp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507701
+    m_Key: stat.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507702
+    m_Key: stat.attackDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507703
+    m_Key: stat.airLock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507704
+    m_Key: stat.groundLock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507705
+    m_Key: stat.blastRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507706
+    m_Key: stat.effectRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507707
+    m_Key: stat.duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507708
+    m_Key: stat.attack_range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507709
+    m_Key: stat.attack_interval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507710
+    m_Key: stat.meteorInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507711
+    m_Key: stat.speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507712
+    m_Key: stat.summons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507713
+    m_Key: stat.meteors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507714
+    m_Key: stat.vine_count
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
