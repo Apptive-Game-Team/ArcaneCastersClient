@@ -7,6 +7,7 @@ on:
       - '.github/workflows/desktop-build-check.yml'
       - '.github/workflows/release.yml'
       - 'Tools/DesktopUpdater/*.sh'
+      - 'Tools/DesktopUpdater/verify_macos.py'
       - 'Tools/DesktopUpdater/package_release.py'
   workflow_dispatch:
 

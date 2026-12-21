@@ -20,5 +20,6 @@ for binary in "MacOS/$main" Frameworks/UnityPlayer.dylib "$@"; do
   format=$(file -b "$path")
   echo "$binary $format"
   [[ "$format" == *Mach-O*arm64* && "$format" != *x86_64* ]]
-  "$tmp/rcodesign" verify "$path"
+  # rcodesign verify expects a CMS certificate even for ad-hoc signatures.
+  python3 "$(dirname "$0")/verify_macos.py" "$path"
 done
