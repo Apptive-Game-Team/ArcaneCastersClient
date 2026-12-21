@@ -1968,6 +1968,73 @@ namespace WordOnline.Tests
 
 
         [UnityTest]
+        public IEnumerator SeaSerpentSustainsOneBeamUntilRefreshesStop()
+        {
+            Create();
+            Component world = CreateWorld();
+            Type dtoType = Runtime("GameScene.Dto.ObjectsInfo");
+            MethodInfo decode = Runtime("Global.Serialization.JsonCodec").GetMethod("Deserialize").MakeGenericMethod(dtoType);
+            MethodInfo apply = Runtime("GameScene.Object.PresentationFramePlayer").GetMethod("Apply");
+            void Apply(JObject packet) =>
+                apply.Invoke(null, new[] { decode.Invoke(null, new object[] { packet.ToString() }), null, world });
+            Transform[] Beams() => world.transform.Find("PresentationContent").Cast<Transform>()
+                .Where(item => item.name == "SeaSerpentHydroPump(Clone)").ToArray();
+            void Refresh(int targetId, float duration = .35f) => Apply(new JObject
+            {
+                ["projectile"] = new JArray(JObject.FromObject(new
+                {
+                    type = "SeaSerpentHydroPump", duration,
+                    start = new { targetType = "reference", id = 41 },
+                    end = new { targetType = "reference", id = targetId }
+                }))
+            });
+
+            Apply(new JObject
+            {
+                ["create"] = new JArray(
+                    JObject.FromObject(new { id = 41, type = "SeaSerpent", master = "LeftPlayer",
+                        position = new { x = 6, y = 0, z = 4 } }),
+                    JObject.FromObject(new { id = 42, type = "FireSlime", master = "RightPlayer",
+                        position = new { x = 12, y = 0, z = 4 } }),
+                    JObject.FromObject(new { id = 43, type = "FireSlime", master = "RightPlayer",
+                        position = new { x = 2, y = 0, z = 4 } }))
+            });
+
+            var actor = (Component)world.GetType().GetMethod("FindById").Invoke(world, new object[] { 41 });
+            var head = (SpriteRenderer)actor.GetType().GetField("_spriteRenderer", Private).GetValue(actor);
+            Refresh(42);
+            Transform beam = Beams().Single();
+            var renderer = beam.GetComponent<SpriteRenderer>();
+            Assert.That(renderer.color.a, Is.EqualTo(1f));
+            Assert.That(head.sprite.name, Is.EqualTo("SeaSerpentFire02"));
+
+            for (int tick = 0; tick < 4; tick++)
+            {
+                yield return new WaitForSeconds(.2f);
+                Assert.That(Beams().Single(), Is.SameAs(beam));
+                Assert.That(renderer.color.a, Is.EqualTo(1f));
+                Assert.That(head.sprite.name, Is.EqualTo("SeaSerpentFire02"));
+                Refresh(tick % 2 == 0 ? 43 : 42);
+                Assert.That(Beams().Single(), Is.SameAs(beam));
+                Assert.That(Vector3.Distance(beam.position, head.transform.TransformPoint(
+                    new Vector3(head.flipX ? -.36f : .36f, 1.23f, 0f))), Is.LessThan(.005f));
+            }
+
+            Refresh(42, 0f);
+            yield return null;
+            Assert.That(Beams(), Is.Empty);
+            Assert.That(head.sprite.name, Is.EqualTo("SeaSerpentHead"));
+
+            // 종료 패킷을 받지 못해도 다음 갱신이 없으면 정리한다.
+            Refresh(42);
+            Assert.That(Beams(), Has.Length.EqualTo(1));
+            yield return new WaitForSeconds(.4f);
+            yield return null;
+            Assert.That(Beams(), Is.Empty);
+            Assert.That(head.sprite.name, Is.EqualTo("SeaSerpentHead"));
+        }
+
+        [UnityTest]
         public IEnumerator SeaSerpentSnapshotUsesTheSameMouthAsDeltaPlayback()
         {
             root = new GameObject("SeaSerpent snapshot fixture");

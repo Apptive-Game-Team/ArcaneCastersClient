@@ -30,6 +30,15 @@ namespace GameScene.ServedObjectComponent
             ApplyFrame(reverse && frames != null ? frames.Length - 1 : 0);
         }
 
+        internal void PlayLoop(float interval)
+        {
+            playbackDuration = 0f;
+            frameInterval = interval;
+            loop = true;
+            elapsed = 0f;
+            ApplyFrame(0);
+        }
+
         private void Update()
         {
             if (frames == null || frames.Length <= 1)
