@@ -175,3 +175,47 @@ Keep mana out of the stat list. CardManaCost.Of supplies both the book chip
 and the deck cost. Tidal Warhead uses the target it locked onto, even if it
 hits another enemy. Keep the ground multiplier and rounding in sync with
 TidalWarheadProjectile.
+
+## MagicBook stat layouts
+
+Edit `Assets/Resources/MagicBookStats.json` for per-magic exceptions. Omit
+the magic entirely to keep the defaults. Default rows use positive HP,
+damage, duration, attack range and attack interval. Explosions also show
+radius, units show speed, and units/buildings show quantities above one.
+
+- `exclude` hides default rows by parameter name. Exclusion wins over replacement.
+- `replace` modifies a default row in place. Omitted properties keep their defaults.
+  A label-only change still reads the original parameter. A replacement value can
+  read another object or a calculated value, including zero. Use `add` for a row
+  that the default rules never visit for that cast kind.
+- `add` appends rows in order. Use the same references as descriptions.
+  A missing reference hides the entire row, including multi-value rows.
+- Labels and units refer to `stat.<label>` and `unit.<unit>` in both MagicBook
+  locales. Time defaults to `seconds` on duration and attack_interval.
+  Set an empty unit to remove an inherited suffix.
+
+Example for a ground area (Y is height in WindPushComponent):
+
+```json
+{
+  "wind_totem": {
+    "exclude": ["damage", "attack_interval"],
+    "add": [
+      {"label": "duration", "value": "$(calc:lifetime)", "unit": "seconds"},
+      {"label": "pushArea", "value": "$(self:push_range_x) × $(self:push_range_z)"},
+      {"label": "pushInterval", "value": "0.5", "unit": "seconds"}
+    ]
+  }
+}
+```
+
+Use `$(calc:...)` only for formulas shared with the simulation. See
+`MagicBookStats.TryCalculate` for the available names. The totem and life
+tree spend only HP actually restored. The totem checks on a timer while
+the tree starts its cooldown after a successful heal.
+
+Check literal values against the Rust constants when changing Shot
+(impact radius and large-unit multiplier), WindPushComponent, ManaWellMob,
+FireLordSpiritPrefabInitializer or SpiritBombMagic/SpiritBombChannel.
+Projectile collider radii need not equal damage radii. In particular,
+`dragon_flame.radius` is a collider, while Shot uses its own explosion radius.

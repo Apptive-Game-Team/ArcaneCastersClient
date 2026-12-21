@@ -32,9 +32,9 @@ namespace Data.Magic
 
         private static readonly Regex Reference = new Regex(@"\$\(([a-zA-Z0-9_]+):([a-zA-Z0-9_]+)\)");
 
-        private static string Format(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+        internal static string Format(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
-        private static bool TryRead(CombinedMagicData data, string parameter, out float value)
+        internal static bool TryRead(CombinedMagicData data, string parameter, out float value)
         {
             if (parameter == "mana_cost")
             {
@@ -54,67 +54,18 @@ namespace Data.Magic
                 string target = match.Groups[1].Value;
                 string parameter = match.Groups[2].Value;
                 float value;
-                bool found = target == "self"
-                    ? TryRead(data, parameter, out value)
-                    : GameParameterResolver.TryGetObjectParameter(target, parameter, out value);
+                bool found = target switch
+                {
+                    "self" => TryRead(data, parameter, out value),
+                    "calc" => MagicBookStats.TryCalculate(data, parameter, out value),
+                    _ => GameParameterResolver.TryGetObjectParameter(target, parameter, out value)
+                };
                 return found ? Format(value) : "—";
             });
         }
 
-        public static async Task<string> GetStatsAsync(CombinedMagicData data, bool includeMana = false)
-        {
-            var rows = new List<string>();
-            async Task Add(string key, float value)
-            {
-                string label = await LocaleUtils.GetStringAsync("MagicBook", key);
-                if (!string.IsNullOrWhiteSpace(label) && label != key)
-                    rows.Add($"{label}: {Format(value)}");
-            }
-
-            async Task Stat(string parameter, string label = null, int minimum = 0)
-            {
-                if (TryRead(data, parameter, out float value) && value > minimum)
-                    await Add("stat." + (label ?? parameter), value);
-            }
-
-            if (includeMana)
-                await Add("filter.manaCost", CardManaCost.Of(data));
-
-            bool unit = data.castKind == MagicCastKind.Unit;
-            bool building = data.castKind == MagicCastKind.Building;
-            await Stat("hp");
-            if (data.serverName == "tidal_warhead")
-            {
-                if (TryRead(data, "damage", out float damage))
-                {
-                    await Add("stat.airLock", damage);
-                    // TidalWarheadProjectile은 지상 표적을 추적하면 절반으로 줄이고 Java 방식으로 반올림한다.
-                    await Add("stat.groundLock", (float)Math.Floor(damage * 0.5f + 0.5f));
-                }
-                await Stat("radius", "blastRadius");
-            }
-            else
-            {
-                await Stat("damage", unit || building ? "attackDamage" : "damage");
-                if (data.castKind == MagicCastKind.Explosion)
-                    await Stat("radius", "effectRadius");
-            }
-
-            if (data.serverName != "tower")
-                await Stat("duration");
-            await Stat("attack_range");
-            await Stat("attack_interval", data.serverName == "meteor_shower" ? "meteorInterval" : "attack_interval");
-            if (unit)
-                await Stat("speed");
-            if (unit || building)
-                await Stat("quantity", "summons", 1);
-            if (data.serverName == "meteor_shower")
-                await Stat("count", "meteors");
-            if (data.serverName == "vine_toss")
-                await Stat("vine_count");
-
-            return string.Join("\n", rows);
-        }
+        public static Task<string> GetStatsAsync(CombinedMagicData data, bool includeMana = false) =>
+            MagicBookStats.BuildAsync(data, includeMana);
 
         private static string CompactStats(string stats)
         {

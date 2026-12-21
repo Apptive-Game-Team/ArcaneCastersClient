@@ -73,9 +73,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000013
-    m_Localized: The totem heals only the ally carrying it. It stops recharging for
-      one second when the carrier attacks or takes damage, but can still heal with
-      stored energy. The green bar shows the remaining charge.
+    m_Localized: "Heals only the ally carrying the totem. When the carrier attacks or takes damage, charging pauses for 1s. Healing continues while charge remains. Each HP restored costs one charge. The green bar shows the remaining charge."
     m_Metadata:
       m_Items: []
   - m_Id: 1000014
@@ -148,9 +146,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000030
-    m_Localized: The tree uses stored energy to heal the nearby allied unit with
-      the lowest health percentage. The beam marks the target. The battery recharges
-      even during combat. The green bar shows the remaining charge.
+    m_Localized: "A beam heals the allied unit in range with the lowest health percentage. Each HP restored costs one charge. The battery recharges even during combat. The green bar shows the remaining charge."
     m_Metadata:
       m_Items: []
   - m_Id: 1000031
@@ -329,9 +325,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000055
-    m_Localized: Builds a tower that keeps firing burning flame shots straight toward
-      the enemy side, hitting the first ground enemy in the line and burning it.
-      It does not aim, and it expires after a while.
+    m_Localized: "Fires straight toward the enemy base. Each flame burns the first ground enemy it hits and damages nearby enemies. Large units take double impact damage."
     m_Metadata:
       m_Items: []
   - m_Id: 1000056
@@ -339,9 +333,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000057
-    m_Localized: Drains your own units down to half health and channels the stolen
-      health into a beam that strikes the closest enemy in the line, four times.
-      Damage left over from a kill moves on to the next enemy in the line.
+    m_Localized: "Drains allied HP above half health. The beam deals 70% of the drained HP in four hits to the nearest enemy in its path. If the target falls, remaining hits pass to the next enemy."
     m_Metadata:
       m_Items: []
   - m_Id: 1000058
@@ -365,7 +357,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1000062
-    m_Localized: "Builds a nest that summons seed spirits every 4 seconds. They attack ground enemies in melee."
+    m_Localized: "Summons one seed spirit every $(self:attack_interval)s. Seed spirits attack ground enemies in melee."
     m_Metadata:
       m_Items: []
   - m_Id: 1000063
@@ -966,7 +958,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507707
-    m_Localized: "Duration (s)"
+    m_Localized: "Duration"
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507708
@@ -974,11 +966,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507709
-    m_Localized: "Attack interval (s)"
+    m_Localized: "Attack interval"
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507710
-    m_Localized: "Impact interval (s)"
+    m_Localized: "Impact interval"
     m_Metadata:
       m_Items: []
   - m_Id: 1864750230507711
@@ -995,6 +987,342 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1864750230507714
     m_Localized: "Vine count"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507720
+    m_Localized: "Max heal per use"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507721
+    m_Localized: "Heal interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507722
+    m_Localized: "Heal cooldown"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507723
+    m_Localized: "Heal radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507724
+    m_Localized: "Battery capacity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507725
+    m_Localized: "Starting charge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507726
+    m_Localized: "Recharge rate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507727
+    m_Localized: "s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507728
+    m_Localized: "/s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507800
+    m_Localized: "Drop interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507801
+    m_Localized: "Bomb damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507802
+    m_Localized: "Direct hit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507803
+    m_Localized: "Collision bonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507804
+    m_Localized: "Projectile speed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507805
+    m_Localized: "Firing interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507806
+    m_Localized: "First hit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507807
+    m_Localized: "Chain radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507808
+    m_Localized: "Min damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507809
+    m_Localized: "Chain cooldown"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507810
+    m_Localized: "Shell damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507811
+    m_Localized: "Setup time"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507812
+    m_Localized: "Pack-up time"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507813
+    m_Localized: "Shell speed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507814
+    m_Localized: "Spawn interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507815
+    m_Localized: "Fire tadpole HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507816
+    m_Localized: "Fire tadpole damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507817
+    m_Localized: "Fire attack interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507818
+    m_Localized: "Fire lifespan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507819
+    m_Localized: "Spark tadpole HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507820
+    m_Localized: "Spark tadpole damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507821
+    m_Localized: "Spark attack interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507822
+    m_Localized: "Spark lifespan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507823
+    m_Localized: "Flame damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507824
+    m_Localized: "Vs. large units"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507825
+    m_Localized: "Flame speed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507826
+    m_Localized: "Mini rock HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507827
+    m_Localized: "Mini rock damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507828
+    m_Localized: "Rock golem HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507829
+    m_Localized: "Rock golem damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507830
+    m_Localized: "Chain damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507831
+    m_Localized: "Max extra targets"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507832
+    m_Localized: "Grab damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507833
+    m_Localized: "Grab recharge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507834
+    m_Localized: "Max summons"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507835
+    m_Localized: "Child HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507836
+    m_Localized: "Child damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507837
+    m_Localized: "Child attack interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507838
+    m_Localized: "Child range"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507839
+    m_Localized: "Burn radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507840
+    m_Localized: "Impact distance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507841
+    m_Localized: "Frenzy duration"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507842
+    m_Localized: "Building heal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507843
+    m_Localized: "Trigger delay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507844
+    m_Localized: "Fist damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507845
+    m_Localized: "Strike radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507846
+    m_Localized: "Shower radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507847
+    m_Localized: "Damage per meteor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507848
+    m_Localized: "Rally radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507849
+    m_Localized: "Buff radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507850
+    m_Localized: "Small blast damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507851
+    m_Localized: "Small blast radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507852
+    m_Localized: "Medium blast damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507853
+    m_Localized: "Medium blast radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507854
+    m_Localized: "Seed spirit HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507855
+    m_Localized: "Seed spirit damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507856
+    m_Localized: "Seed attack interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507857
+    m_Localized: "Stun duration"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507858
+    m_Localized: "Beam range"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507859
+    m_Localized: "Damage per HP drained"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507860
+    m_Localized: "Hits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507861
+    m_Localized: "Wave speed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507862
+    m_Localized: "Air damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507863
+    m_Localized: "Air range"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507864
+    m_Localized: "Ground damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507865
+    m_Localized: "Ground range"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507866
+    m_Localized: "Self-heal per tick"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507867
+    m_Localized: "Vine damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507868
+    m_Localized: "Vine interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507869
+    m_Localized: "Giant vine damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507870
+    m_Localized: "Giant vine radius"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507871
+    m_Localized: "Flight range"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507872
+    m_Localized: "Push area"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507873
+    m_Localized: "Push interval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507890
+    m_Localized: "Mana regen"
     m_Metadata:
       m_Items: []
   references:

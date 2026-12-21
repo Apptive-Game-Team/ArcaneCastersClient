@@ -911,6 +911,342 @@ MonoBehaviour:
     m_Key: stat.vine_count
     m_Metadata:
       m_Items: []
+  - m_Id: 1864750230507720
+    m_Key: stat.healLimit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507721
+    m_Key: stat.healInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507722
+    m_Key: stat.healCooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507723
+    m_Key: stat.healRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507724
+    m_Key: stat.batteryCapacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507725
+    m_Key: stat.initialCharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507726
+    m_Key: stat.chargeRate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507727
+    m_Key: unit.seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507728
+    m_Key: unit.perSecond
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507800
+    m_Key: stat.dropInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507801
+    m_Key: stat.bombDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507802
+    m_Key: stat.directHit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507803
+    m_Key: stat.collisionDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507804
+    m_Key: stat.projectileSpeed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507805
+    m_Key: stat.launchInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507806
+    m_Key: stat.firstHit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507807
+    m_Key: stat.chainRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507808
+    m_Key: stat.minDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507809
+    m_Key: stat.lightningCooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507810
+    m_Key: stat.shellDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507811
+    m_Key: stat.setupTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507812
+    m_Key: stat.packTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507813
+    m_Key: stat.shellSpeed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507814
+    m_Key: stat.spawnInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507815
+    m_Key: stat.fireHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507816
+    m_Key: stat.fireDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507817
+    m_Key: stat.fireInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507818
+    m_Key: stat.fireDuration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507819
+    m_Key: stat.sparkHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507820
+    m_Key: stat.sparkDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507821
+    m_Key: stat.sparkInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507822
+    m_Key: stat.sparkDuration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507823
+    m_Key: stat.flameDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507824
+    m_Key: stat.largeFlame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507825
+    m_Key: stat.flameSpeed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507826
+    m_Key: stat.smallHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507827
+    m_Key: stat.smallAttack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507828
+    m_Key: stat.largeHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507829
+    m_Key: stat.largeAttack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507830
+    m_Key: stat.chainDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507831
+    m_Key: stat.chainCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507832
+    m_Key: stat.grabDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507833
+    m_Key: stat.grabInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507834
+    m_Key: stat.maxSummons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507835
+    m_Key: stat.childHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507836
+    m_Key: stat.childDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507837
+    m_Key: stat.childInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507838
+    m_Key: stat.childRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507839
+    m_Key: stat.burnRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507840
+    m_Key: stat.impactDistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507841
+    m_Key: stat.frenzyDuration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507842
+    m_Key: stat.buildingHeal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507843
+    m_Key: stat.triggerDelay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507844
+    m_Key: stat.fistDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507845
+    m_Key: stat.fistRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507846
+    m_Key: stat.fallRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507847
+    m_Key: stat.meteorDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507848
+    m_Key: stat.rallyRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507849
+    m_Key: stat.buffRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507850
+    m_Key: stat.smallDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507851
+    m_Key: stat.smallRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507852
+    m_Key: stat.mediumDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507853
+    m_Key: stat.mediumRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507854
+    m_Key: stat.seedHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507855
+    m_Key: stat.seedDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507856
+    m_Key: stat.seedInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507857
+    m_Key: stat.stunDuration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507858
+    m_Key: stat.beamRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507859
+    m_Key: stat.absorbRatio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507860
+    m_Key: stat.beamHits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507861
+    m_Key: stat.waveSpeed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507862
+    m_Key: stat.airDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507863
+    m_Key: stat.airRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507864
+    m_Key: stat.groundDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507865
+    m_Key: stat.groundRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507866
+    m_Key: stat.regen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507867
+    m_Key: stat.vineDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507868
+    m_Key: stat.vineInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507869
+    m_Key: stat.giantDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507870
+    m_Key: stat.giantRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507871
+    m_Key: stat.flightRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507872
+    m_Key: stat.pushArea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507873
+    m_Key: stat.pushInterval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1864750230507890
+    m_Key: stat.manaBoost
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
