@@ -1,6 +1,7 @@
 using DG.Tweening;
 using GameScene.Dto.Projectile;
 using GameScene.ServedObjectComponent;
+using GameScene.ServedObjectComponent.Motion;
 using UnityEngine;
 
 namespace GameScene.Object.Projectile
@@ -19,18 +20,80 @@ namespace GameScene.Object.Projectile
         private const float MinimumDuration = 0.05f;
         private const float GrowInFraction = 0.2f;
         private const float FadeOutFraction = 0.3f;
+        private const float FlowFrameInterval = 0.0875f;
 
         [SerializeField] private SpriteRenderer beamRenderer;
         [SerializeField] private SpriteFrameAnimator beamFrames;
 
         /// <summary>
-        /// Height of the sprite rect in world units, including the clear area above and below the
-        /// water band. The server's SeaSerpentHydroPump hit test covers 1.0 either side of the line.
+        /// 투명 여백을 포함한 빔 스프라이트의 월드 단위 높이.
         /// </summary>
         [SerializeField] private float thickness = 2f;
 
         private float spriteHeight = 1f;
         private PresentationWorld world;
+        private GroundedUnitPoseController sustainedLauncher;
+        private ProjectileTarget sustainedTarget;
+        private float sustainedUntil;
+        private bool sustaining;
+
+        internal void Sustain(ProjectileDto dto, GroundedUnitPoseController launcher)
+        {
+            if (!sustaining)
+            {
+                world = PresentationWorld.For(this);
+                sustainedLauncher = launcher;
+                sustaining = true;
+                if (beamRenderer != null)
+                {
+                    ConfigureRenderer();
+                    beamFrames?.PlayLoop(FlowFrameInterval);
+                }
+            }
+
+            sustainedTarget = dto.end;
+            sustainedUntil = Time.time + Mathf.Max(dto.duration, MinimumDuration);
+            UpdateSustainedBeam();
+        }
+
+        internal void Stop()
+        {
+            if (sustainedLauncher != null && sustainedLauncher.SustainedBeam == this)
+            {
+                sustainedLauncher.SustainedBeam = null;
+                sustainedLauncher.EndSustainedProjectile();
+            }
+            sustaining = false;
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
+
+        private void LateUpdate()
+        {
+            if (sustaining)
+            {
+                UpdateSustainedBeam();
+            }
+        }
+
+        private void UpdateSustainedBeam()
+        {
+            if (Time.time >= sustainedUntil || sustainedLauncher == null ||
+                !TryGetEnd(sustainedTarget, out Vector3 end) ||
+                !sustainedLauncher.TrySustainProjectile(end, sustainedUntil, out Vector3 start))
+            {
+                Stop();
+                return;
+            }
+
+            transform.position = start;
+            transform.rotation = ProjectileUtil.GetRotation(start, end, world);
+            if (beamRenderer != null)
+            {
+                float length = Mathf.Max(ProjectileUtil.GetCameraPlaneLength(start, end, world), MinimumLength);
+                beamRenderer.size = new Vector2(length, spriteHeight);
+            }
+        }
 
         public void Init(ProjectileDto projectileDto)
         {
@@ -61,6 +124,24 @@ namespace GameScene.Object.Projectile
                 return;
             }
 
+            ConfigureRenderer();
+
+            // The beam lies in the camera plane the same way a stretching arm does (see
+            // scene-space.md): a world-space distance is foreshortened along +Z and not along +X,
+            // so reach would appear to change with facing. GetCameraPlaneLength matches the length
+            // GetRotation already aimed along.
+            float length = Mathf.Max(ProjectileUtil.GetCameraPlaneLength(start, end, world), MinimumLength);
+            float duration = Mathf.Max(projectileDto.duration, MinimumDuration);
+            if (beamFrames != null)
+            {
+                beamFrames.PlayOnce(duration);
+            }
+
+            AnimateBeam(length, duration);
+        }
+
+        private void ConfigureRenderer()
+        {
             if (beamRenderer.drawMode == SpriteDrawMode.Simple)
             {
                 beamRenderer.drawMode = SpriteDrawMode.Tiled;
@@ -79,19 +160,6 @@ namespace GameScene.Object.Projectile
             }
 
             transform.localScale = new Vector3(1f, thickness / spriteHeight, 1f);
-
-            // The beam lies in the camera plane the same way a stretching arm does (see
-            // scene-space.md): a world-space distance is foreshortened along +Z and not along +X,
-            // so reach would appear to change with facing. GetCameraPlaneLength matches the length
-            // GetRotation already aimed along.
-            float length = Mathf.Max(ProjectileUtil.GetCameraPlaneLength(start, end, world), MinimumLength);
-            float duration = Mathf.Max(projectileDto.duration, MinimumDuration);
-            if (beamFrames != null)
-            {
-                beamFrames.PlayOnce(duration);
-            }
-
-            AnimateBeam(length, duration);
         }
 
         private void AnimateBeam(float length, float duration)
@@ -116,16 +184,14 @@ namespace GameScene.Object.Projectile
         }
 
         /// <summary>
-        /// The serpent sends a position target for both ends, but ProjectileTarget also allows a
-        /// live-object reference, so this resolves either without throwing. A reference whose
-        /// object is already gone reports failure instead of drawing a beam into the world origin.
+        /// 참조 대상이 사라졌으면 빔을 월드 원점으로 그리지 않고 종료한다.
         /// </summary>
         private bool TryGetEnd(ProjectileTarget target, out Vector3 position)
         {
             if (target is ReferenceProjectileTarget reference)
             {
                 ServedObject servedObject = PresentationWorld.Find(reference.id, world);
-                if (servedObject == null)
+                if (servedObject == null || servedObject.IsDespawning)
                 {
                     position = Vector3.zero;
                     return false;
