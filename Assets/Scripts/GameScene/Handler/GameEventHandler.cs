@@ -35,6 +35,7 @@ namespace GameScene.Handler
                 return;
             }
 
+            HashSet<int> meteorHits = null;
             var spearmanHits = new HashSet<int>();
             foreach (GameEvent gameEvent in events)
             {
@@ -42,6 +43,14 @@ namespace GameScene.Handler
                 {
                     var actor = PresentationWorld.Find(hit.actorId, world);
                     bool animate = actor?.PrefabType != "ElectricSpearman" || spearmanHits.Add(hit.actorId);
+                    if (world == null && actor != null && actor.PrefabType == "MeteorDrop")
+                    {
+                        meteorHits ??= new HashSet<int>();
+                        if (meteorHits.Add(hit.actorId))
+                        {
+                            MeteorImpact.Play(actor.transform.position);
+                        }
+                    }
                     HandleHit(hit, world, animate);
                 }
                 else if (gameEvent is BubblePopEvent pop)
@@ -127,10 +136,22 @@ namespace GameScene.Handler
                     actor.GetComponent<GroundedUnitPoseController>()?.PlayHitPose();
                     actor.GetComponent<ThunderBirdFlightPresenter>()?.PlayHitPose();
                 }
-                HitKnockback.Play(target, actor.transform.position);
+                HitKnockback.Play(target, actor.transform.position,
+                    world == null && actor.PrefabType == "MeteorDrop");
             }
 
-            if (actor != null && StormStagChargeImpactRules.ShouldPlay(actor.ActiveEffects))
+            bool chargedHit = actor != null && StormStagChargeImpactRules.ShouldPlay(actor.ActiveEffects);
+            if (world == null && actor != null &&
+                (chargedHit || actor.PrefabType == "MeteorDrop" || actor.PrefabType == "TidalWarhead"))
+            {
+                Camera camera = Camera.main;
+                if (camera != null && camera.TryGetComponent(out CameraAspectFitter fitter))
+                {
+                    fitter.PlayHeavyImpact();
+                }
+            }
+
+            if (chargedHit)
             {
                 DamagedObjectEffect.SetSelfDestroyEffect(
                     StormStagChargeImpactRules.EffectResourceName,
