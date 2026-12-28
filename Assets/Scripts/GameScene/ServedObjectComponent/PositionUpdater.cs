@@ -48,7 +48,20 @@ namespace GameScene.ServedObjectComponent
                 .SetEase(Ease.Linear)
                 .SetLink(transform.gameObject);
             
-            UpdateFlip();
+            int facingX = updatedObjectDto.facingX.GetValueOrDefault();
+            if (facingX == -1 || facingX == 1)
+            {
+                float worldX = presentation != null
+                    ? presentation.transform.TransformVector(Vector3.right * facingX).x
+                    : facingX;
+                if (Mathf.Abs(worldX) > 0.001f) spriteRenderer.flipX = worldX < 0f;
+                flipCounter = 0;
+                lastX = nextPosition.Value.x;
+            }
+            else
+            {
+                UpdateFlip();
+            }
         }
 
         internal void FaceTowards(Vector3 targetPosition)

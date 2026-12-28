@@ -9,6 +9,7 @@ namespace GameScene.Dto
     {
         public int id;
         public int? carrierId;
+        public int? facingX;
         public string prefab;
         public float x;
         public float y;
