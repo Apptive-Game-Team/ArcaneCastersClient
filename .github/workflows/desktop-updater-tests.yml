@@ -21,8 +21,6 @@ jobs:
         include:
           - { runner: windows-latest, rid: win-x64, executable: ArcaneUpdater.exe }
           - { runner: ubuntu-latest, rid: linux-x64, executable: ArcaneUpdater }
-          - { runner: macos-15-intel, rid: osx-x64, executable: ArcaneUpdater }
-          - { runner: macos-latest, rid: osx-arm64, executable: ArcaneUpdater }
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -44,3 +42,28 @@ jobs:
           dotnet run --project Tools/DesktopUpdater/DesktopUpdater.Tests.csproj
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s Tools/DesktopUpdater -p 'test_*.py' -v
+
+  cross-publish-mac:
+    name: Cross-publish osx-arm64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish self-contained macOS helper
+        shell: pwsh
+        run: ./Tools/DesktopUpdater/publish_updater.ps1 -Platform osx-arm64 -Output build/helper
+      - name: Verify Apple Silicon binaries and runtime assets
+        working-directory: build/helper
+        run: |
+          set -euo pipefail
+          test "$(cat updater-platform.txt)" = osx-arm64
+          for asset in ArcaneUpdater.dll ArcaneUpdater.runtimeconfig.json ArcaneUpdater.deps.json System.Private.CoreLib.dll; do
+            test -s "$asset"
+          done
+          for binary in ArcaneUpdater libhostfxr.dylib libhostpolicy.dylib libcoreclr.dylib; do
+            format=$(file -b "$binary")
+            echo "$binary $format"
+            [[ "$format" == *Mach-O*arm64* && "$format" != *x86_64* ]]
+          done

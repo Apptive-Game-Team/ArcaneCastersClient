@@ -28,7 +28,7 @@ namespace Global
         // Published release events start builds; do not advertise an unfinished release.
         public static (string Url, string Version) FindReadyRelease(DesktopRelease[] releases, string platform)
         {
-            string[] platforms = { "win-x64", "linux-x64", "osx-x64", "osx-arm64" };
+            string[] platforms = { "win-x64", "linux-x64", "osx-arm64" };
             if (!platforms.Contains(platform)) throw new ArgumentException("Unsupported platform");
             foreach (var release in releases.Where(r => r != null && !r.draft && !r.prerelease
                          && Regex.IsMatch(r.tag_name ?? "", @"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")

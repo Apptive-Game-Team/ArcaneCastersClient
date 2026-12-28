@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Data;
-using Data.GameConfig;
 using Data.Localization;
 using Data.Magic;
 using GameScene.Card;
@@ -69,7 +68,8 @@ namespace MagicBookScene
                 }
             }
 
-            string description = await GetDescriptionAsync(data);
+            string description = await MagicBookDetailText.GetDescriptionAsync(data);
+            string stats = await MagicBookDetailText.GetStatsAsync(data);
 
             // 결과를 기다리는 사이 다른 마법을 골랐다면 늦게 온 이 결과는 버린다.
             if (version != initVersion || this == null)
@@ -82,7 +82,7 @@ namespace MagicBookScene
             nameText.text = magicName;
             if (manaText != null)
             {
-                manaText.text = $"{data.manaCost} {manaWord}";
+                manaText.text = $"{CardManaCost.Of(data)} {manaWord}";
             }
 
             if (manaChip != null)
@@ -98,7 +98,7 @@ namespace MagicBookScene
                 }
             }
 
-            SpawnStatRows(GameParameterResolver.GetMagicDisplayStats(data));
+            SpawnStatRows(stats);
 
             if (statsText != null)
             {
@@ -140,7 +140,6 @@ namespace MagicBookScene
         }
 
         /// <summary>
-        /// GameParameterResolver 는 "이름: 값" 줄을 오브젝트마다 빈 줄로 나눠 준다.
         /// 한 줄이 능력치 한 칸이 된다.
         /// </summary>
         private void SpawnStatRows(string stats)
@@ -180,24 +179,6 @@ namespace MagicBookScene
             }
 
             spawned.Clear();
-        }
-
-        /// <summary>
-        /// MagicBook 표는 마법의 snake_case 이름 하나로만 키를 잡는다.
-        /// 모든 마법이 설명을 갖는 것은 아니므로 없으면 빈 문자열이다.
-        /// </summary>
-        private static async System.Threading.Tasks.Task<string> GetDescriptionAsync(CombinedMagicData data)
-        {
-            string key = data.textLocalizationKey;
-            if (string.IsNullOrWhiteSpace(key))
-            {
-                return string.Empty;
-            }
-
-            string description = await LocaleUtils.GetStringAsync(MagicBookTable, key);
-            return !string.IsNullOrWhiteSpace(description) && description != key
-                ? description
-                : string.Empty;
         }
 
         private static async System.Threading.Tasks.Task<string> GetText(string table, string key, string fallback)

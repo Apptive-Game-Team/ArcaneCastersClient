@@ -176,6 +176,25 @@ namespace DeckScene
             bodyText.text = detailText;
             bodyText.gameObject.SetActive(!string.IsNullOrWhiteSpace(detailText));
 
+            // 소환물 수치까지 표시할 때 최소 글자 크기에서도 잘리는 만큼만 팝업을 늘린다.
+            if (shownMagics?.Count == 1)
+            {
+                bodyText.enableAutoSizing = false;
+                bodyText.fontSize = bodyText.fontSizeMin;
+                float required = Mathf.Ceil(bodyText.GetPreferredValues(
+                    detailText, PanelWidth - ContentPadding * 2f, Mathf.Infinity).y);
+                bodyText.fontSize = bodyText.fontSizeMax;
+                bodyText.enableAutoSizing = true;
+                if (required > bodyHeight)
+                {
+                    currentPanelHeight += required - bodyHeight;
+                    bodyElement.minHeight = bodyElement.preferredHeight = required;
+                    detailElement.preferredHeight = currentPanelHeight - ContentPadding * 2f;
+                    ConfigureLayout();
+                    PlaceNextTo(shownAnchor);
+                }
+            }
+
             if (detailObject.transform is RectTransform detailRect)
             {
                 LayoutRebuilder.ForceRebuildLayoutImmediate(detailRect);

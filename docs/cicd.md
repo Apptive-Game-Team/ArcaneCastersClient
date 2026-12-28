@@ -74,7 +74,7 @@ butler로 배포하기 전에 itch.io에 게임 페이지가 미리 생성되어
 |---|---|---|
 | `webgl` | WebGL | 게임 페이지에서 바로 실행 |
 | `windows` | StandaloneWindows64 | 다운로드 빌드 |
-| `osx` | StandaloneOSX | 다운로드 빌드, 서명/공증 없음 |
+| `osx` | StandaloneOSX | Apple Silicon 전용 다운로드 빌드, 서명/공증 없음 |
 
 주의할 점:
 

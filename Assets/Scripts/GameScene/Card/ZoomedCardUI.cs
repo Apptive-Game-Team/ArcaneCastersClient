@@ -34,7 +34,7 @@ namespace GameScene.Card
         public void ShowMagic(CombinedMagicData magic, RectTransform anchor)
         {
             if (magic == null || anchor == null) return;
-            ShowDetails(magic, magic.GetSprite(), string.Empty, magic.manaCost.ToString(), anchor);
+            ShowDetails(magic, magic.GetSprite(), string.Empty, CardManaCost.Of(magic).ToString(), anchor);
         }
 
         private async void ShowDetails(CombinedMagicData magic, Sprite sprite, string displayName,
@@ -77,7 +77,7 @@ namespace GameScene.Card
                 await LocalizationSettings.InitializationOperation.Task;
                 var table = await LocalizationSettings.StringDatabase.GetTableAsync("MagicBook").Task;
                 string key = "summary." + StringUtils.ToSnakeCase(magic.serverName);
-                return table?.GetEntry(key)?.GetLocalizedString() ?? string.Empty;
+                return MagicBookDetailText.Expand(magic, table?.GetEntry(key)?.GetLocalizedString() ?? string.Empty);
             } catch (System.Exception exception) {
                 Debug.LogException(exception);
                 return string.Empty;

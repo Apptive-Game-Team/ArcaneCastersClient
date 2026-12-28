@@ -63,19 +63,20 @@ Test("required release stays blocking after cancellation, failure and older retr
     if (policy.CanContinue || !policy.Required) throw new Exception();
 });
 Test("only fully uploaded stable releases can require an update", () => {
-    Global.DesktopRelease Release(string version, string published) => new Global.DesktopRelease {
+    Global.DesktopRelease Release(string version, string published, params string[] extra) => new Global.DesktopRelease {
         tag_name = "v" + version, published_at = published,
-        assets = new[] { "win-x64", "linux-x64", "osx-x64", "osx-arm64" }.SelectMany(rid => new[] {
+        assets = new[] { "win-x64", "linux-x64", "osx-arm64" }.Concat(extra).SelectMany(rid => new[] {
             "ArcaneCasters-" + version + "-" + rid + ".zip",
             "ArcaneCasters-" + version + "-" + rid + "-update.zip", "desktop-update-" + rid + ".json"
         }).Select(name => new Global.DesktopReleaseAsset {
             name = name, state = "uploaded", browser_download_url = "https://example.com/" + version + "/" + name
         }).ToArray()
     };
-    var old = Release("1.5.3", "2026-10-20T00:00:00Z");
+    var old = Release("1.5.3", "2026-10-20T00:00:00Z", "osx-x64");
     var latest = Release("1.6.0", "2026-10-21T00:00:00Z");
     string Selected() => Global.DesktopUpdatePolicy.FindReadyRelease(new[] { old, latest }, "osx-arm64").Version;
     if (Selected() != "1.6.0") throw new Exception();
+    Reject(() => Global.DesktopUpdatePolicy.FindReadyRelease(new[] { old, latest }, "osx-x64"));
     latest.assets.Last().state = "new";
     if (Selected() != "1.5.3") throw new Exception();
     latest.assets.Last().state = "uploaded";

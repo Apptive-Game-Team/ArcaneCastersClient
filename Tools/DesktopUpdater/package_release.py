@@ -17,7 +17,6 @@ import zipfile
 PLATFORMS = {
     "win-x64": ("ArcaneCasters.exe", "ArcaneCasters_Data/StreamingAssets"),
     "linux-x64": ("ArcaneCasters", "ArcaneCasters_Data/StreamingAssets"),
-    "osx-x64": ("Contents/MacOS/ArcaneCasters", "Contents/Resources/Data/StreamingAssets"),
     "osx-arm64": ("Contents/MacOS/ArcaneCasters", "Contents/Resources/Data/StreamingAssets"),
 }
 

@@ -29,8 +29,25 @@ namespace LocalServer
         public string version;
         public string minimumVersion;
 
-        /// <summary>platform(<c>windows-x64</c>, <c>macos-x64</c>, <c>macos-arm64</c>, <c>linux-x64</c>) 별 zip 주소.</summary>
+        /// <summary>platform(<c>windows-x64</c>, <c>windows-arm64</c>, <c>macos-arm64</c>, <c>linux-x64</c>) 별 zip 주소.</summary>
         public Dictionary<string, string> assets;
+
+        public string SelectPlatform(string preferred)
+        {
+            if (!string.IsNullOrWhiteSpace(AssetUrl(preferred))) return preferred;
+            if (preferred == "windows-arm64" && !string.IsNullOrWhiteSpace(AssetUrl("windows-x64")))
+                return "windows-x64";
+            return null;
+        }
+
+        public bool OffersUpdate(string preferred, InstalledBundle installed)
+        {
+            string platform = SelectPlatform(preferred);
+            if (platform == null || string.IsNullOrEmpty(version)) return false;
+            if (installed == null) return true;
+            int comparison = LocalHostingRules.CompareVersions(version, installed.Version);
+            return comparison > 0 || (comparison == 0 && platform == "windows-arm64" && installed.Platform == "windows-x64");
+        }
 
         public string AssetUrl(string platform)
         {

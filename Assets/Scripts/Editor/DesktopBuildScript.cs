@@ -10,43 +10,55 @@ using UnityEngine;
 /// <summary>Produces a dedicated installation directory for the full-build updater.</summary>
 public static class DesktopBuildScript
 {
-    public static void Build()
+    public static void Build() => BuildDesktop(false);
+
+    // itch.io용 앱은 Unity가 만든 실행 파일과 Info.plist를 유지하고 업데이터 설치 표시를 생략한다.
+    public static void BuildItchMac() => BuildDesktop(true);
+
+    private static void BuildDesktop(bool itch)
     {
-        string platform = Argument("-desktopPlatform");
-        string root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", Argument("-desktopBuildPath")));
+        string platform = itch ? "osx-arm64" : Argument("-desktopPlatform");
+        string output = itch ? "build/StandaloneOSX/StandaloneOSX.app" : Argument("-desktopBuildPath");
+        string root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", output));
         BuildTarget target;
         string executable;
         switch (platform)
         {
             case "win-x64": target = BuildTarget.StandaloneWindows64; executable = "ArcaneCasters.exe"; break;
             case "linux-x64": target = BuildTarget.StandaloneLinux64; executable = "ArcaneCasters"; break;
-            case "osx-x64":
             case "osx-arm64":
                 target = BuildTarget.StandaloneOSX;
                 executable = "Contents/MacOS/ArcaneCasters";
                 if (!root.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException("macOS installation path must end with .app");
                 break;
-            default: throw new ArgumentException("Use win-x64, linux-x64, osx-x64 or osx-arm64");
+            default: throw new ArgumentException("Use win-x64, linux-x64 or osx-arm64");
         }
         string folder = target == BuildTarget.StandaloneOSX ? "ArcaneCasters.app" : "ArcaneCasters";
-        if (!Path.GetFileName(root).Equals(folder, StringComparison.OrdinalIgnoreCase))
+        if (!itch && !Path.GetFileName(root).Equals(folder, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Build into a dedicated directory named " + folder);
         if (Directory.Exists(root) && Directory.EnumerateFileSystemEntries(root).Any())
             throw new IOException("Use an empty dedicated build directory");
         PlaygroundBuildGuard.Validate();
-        int previousArchitecture = PlayerSettings.GetArchitecture(BuildTargetGroup.Standalone);
+        // Unity 2022.3 reads the Mac CPU selection from the OSXUniversal build settings.
+        bool mac = target == BuildTarget.StandaloneOSX;
+        string previousArchitecture = mac
+            ? EditorUserBuildSettings.GetPlatformSettings("Standalone", "OSXUniversal", "Architecture")
+            : null;
         try
         {
-            if (target == BuildTarget.StandaloneOSX)
-                PlayerSettings.SetArchitecture(BuildTargetGroup.Standalone, platform == "osx-arm64" ? 1 : 0);
+            if (mac)
+                EditorUserBuildSettings.SetPlatformSettings("Standalone", "OSXUniversal", "Architecture", "ARM64");
             string path = target == BuildTarget.StandaloneOSX ? root : Path.Combine(root, executable);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
-                target = target, locationPathName = path, options = BuildOptions.None
+                target = target, locationPathName = path, options = BuildOptions.None,
+                extraScriptingDefines = itch && Environment.GetCommandLineArgs().Contains("-customDefines")
+                    ? Argument("-customDefines").Split(';') : Array.Empty<string>()
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException("Desktop build failed: " + report.summary.result);
+            if (itch) return;
             if (target == BuildTarget.StandaloneOSX)
                 NormalizeMacExecutable(root);
             if (!File.Exists(Path.Combine(root, executable)))
@@ -59,7 +71,8 @@ public static class DesktopBuildScript
         }
         finally
         {
-            PlayerSettings.SetArchitecture(BuildTargetGroup.Standalone, previousArchitecture);
+            if (mac)
+                EditorUserBuildSettings.SetPlatformSettings("Standalone", "OSXUniversal", "Architecture", previousArchitecture ?? "");
         }
     }
 

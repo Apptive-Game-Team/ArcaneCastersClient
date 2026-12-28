@@ -60,7 +60,6 @@ jobs:
         include:
           - { rid: win-x64, target: StandaloneWindows64, folder: ArcaneCasters }
           - { rid: linux-x64, target: StandaloneLinux64, folder: ArcaneCasters }
-          - { rid: osx-x64, target: StandaloneOSX, folder: ArcaneCasters.app }
           - { rid: osx-arm64, target: StandaloneOSX, folder: ArcaneCasters.app }
     steps:
       - uses: jlumbroso/free-disk-space@v1.3.1
@@ -148,8 +147,7 @@ jobs:
         include:
           - { rid: win-x64, runner: ubuntu-latest, folder: ArcaneCasters }
           - { rid: linux-x64, runner: ubuntu-latest, folder: ArcaneCasters }
-          - { rid: osx-x64, runner: macos-latest, folder: ArcaneCasters.app }
-          - { rid: osx-arm64, runner: macos-latest, folder: ArcaneCasters.app }
+          - { rid: osx-arm64, runner: ubuntu-latest, folder: ArcaneCasters.app }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -178,10 +176,7 @@ jobs:
         if: startsWith(matrix.rid, 'osx-')
         run: |
           set -euo pipefail
-          APP=build/desktop/ArcaneCasters.app
-          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Contents/Info.plist")" = ArcaneCasters
-          codesign --force --deep --sign - "$APP"
-          codesign --verify --deep --strict "$APP"
+          bash Tools/DesktopUpdater/sign_macos.sh build/desktop/ArcaneCasters.app Resources/Data/StreamingAssets/DesktopUpdater/ArcaneUpdater
       - name: Package installer and update payload
         env:
           FOLDER: ${{ matrix.folder }}
@@ -190,10 +185,7 @@ jobs:
       - name: Verify signature survives ZIP extraction
         if: startsWith(matrix.rid, 'osx-')
         run: |
-          mkdir verify-app
-          unzip -q release-assets/*-update.zip -d verify-app
-          mv verify-app ArcaneCasters.app
-          codesign --verify --deep --strict ArcaneCasters.app
+          bash Tools/DesktopUpdater/check_macos_zip.sh build/desktop/ArcaneCasters.app release-assets/*-update.zip
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-release-${{ matrix.rid }}
@@ -210,6 +202,12 @@ jobs:
           pattern: desktop-release-*
           path: release-assets
           merge-multiple: true
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          path: source
+          persist-credentials: false
+          sparse-checkout: Tools/DesktopUpdater
       - name: Upload payloads before advertising updates
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -217,10 +215,17 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           set -euo pipefail
-          test "$(find release-assets -name '*.zip' | wc -l)" -eq 8
-          test "$(find release-assets -name '*.json' | wc -l)" -eq 4
+          test "$(find release-assets -name '*.zip' | wc -l)" -eq 6
+          test "$(find release-assets -name '*.json' | wc -l)" -eq 3
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[]' |
+            python3 source/Tools/DesktopUpdater/legacy_transition.py "$TAG" notices
           # No --clobber: published payloads must remain immutable.
           gh release upload "$TAG" release-assets/*.zip
+          if [[ -d notices ]]; then
+            for file in notices/*; do
+              gh release upload "$TAG" "$file#Intel Mac support ended (notice only) - ${file##*/}"
+            done
+          fi
           gh release upload "$TAG" release-assets/*.json
 
   webgl:
@@ -314,7 +319,6 @@ jobs:
             fi
           }
 
-          MAC=$(asset_url "-osx-x64.zip")
           ARM=$(asset_url "-osx-arm64.zip")
           WIN=$(asset_url "-win-x64.zip")
           LINUX=$(asset_url "-linux-x64.zip")
@@ -325,9 +329,10 @@ jobs:
             echo '<!-- release-links:start -->'
             echo '## 📦 다운로드'
             echo
+            echo '> macOS는 Apple Silicon만 지원합니다. osx-x64 파일이 있다면 Intel Mac 지원 종료 안내문입니다. 구버전에서 업데이트가 보이지 않으면 아래 설치 파일을 이용해 주세요.'
+            echo
             echo '| 플랫폼 | 링크 |'
             echo '| --- | --- |'
-            echo "| 🍎 macOS Intel | ${MAC:-$FAILED} |"
             echo "| 🍎 macOS Apple Silicon | ${ARM:-$FAILED} |"
             echo "| 🪟 Windows | ${WIN:-$FAILED} |"
             echo "| 🐧 Linux | ${LINUX:-$FAILED} |"

@@ -30,7 +30,7 @@ namespace Global.LocalHosting
             Application.platform == RuntimePlatform.WindowsEditor;
 
         /// <summary>
-        /// lobby 가 내려 주는 <c>localServer.assets</c> 의 key. 묶음이 없는 조합(Windows arm64 등)이면 null.
+        /// lobby 가 내려 주는 <c>localServer.assets</c> 의 key. 지원하지 않는 조합이면 null.
         /// </summary>
         public static string PlatformKey
         {
@@ -41,10 +41,11 @@ namespace Global.LocalHosting
                 {
                     case RuntimePlatform.WindowsPlayer:
                     case RuntimePlatform.WindowsEditor:
+                        if (architecture == Architecture.Arm64 || IsArm64Windows()) return "windows-arm64";
                         return architecture == Architecture.X64 ? "windows-x64" : null;
                     case RuntimePlatform.OSXPlayer:
                     case RuntimePlatform.OSXEditor:
-                        return architecture == Architecture.Arm64 ? "macos-arm64" : "macos-x64";
+                        return architecture == Architecture.Arm64 ? "macos-arm64" : null;
                     case RuntimePlatform.LinuxPlayer:
                     case RuntimePlatform.LinuxEditor:
                         return architecture == Architecture.X64 ? "linux-x64" : null;
@@ -53,6 +54,26 @@ namespace Global.LocalHosting
                 }
             }
         }
+
+        private static bool IsArm64Windows()
+        {
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+            // x64 에뮬레이션에서는 Mono가 프로세스 아키텍처를 보고할 수 있다.
+            const ushort ImageFileMachineArm64 = 0xAA64;
+            try
+            {
+                return IsWow64Process2(new System.IntPtr(-1), out _, out ushort native)
+                       && native == ImageFileMachineArm64;
+            }
+            catch (System.EntryPointNotFoundException) { } // Windows 10 1709 이전
+#endif
+            return false;
+        }
+
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+        [DllImport("kernel32.dll")]
+        private static extern bool IsWow64Process2(System.IntPtr process, out ushort processMachine, out ushort nativeMachine);
+#endif
 
         /// <summary>묶음 root 기준 Rust 서버 실행 파일 이름.</summary>
         public static string ExecutableName => LocalServerBundle.ExecutableName(IsWindows);
@@ -65,9 +86,6 @@ namespace Global.LocalHosting
     public static class LocalServerPaths
     {
         public static string Root { get; private set; }
-
-        /// <summary>Rust 묶음. Java와 version 번호가 겹쳐도 서로 덮어쓰지 않는다.</summary>
-        public static string BundlesDir => Path.Combine(Root, "bundles-rust");
 
         /// <summary>lobby 에서 내려받은 정적 데이터.</summary>
         public static string StaticDataPath => Path.Combine(Root, "static.json");

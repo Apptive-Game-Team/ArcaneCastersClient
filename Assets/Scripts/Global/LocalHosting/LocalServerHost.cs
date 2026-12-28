@@ -79,6 +79,7 @@ namespace Global.LocalHosting
 
         /// <summary>지금 띄운 묶음의 version(폴더 이름). 돌고 있지 않으면 null.</summary>
         public string BundleVersion { get; private set; }
+        public string BundleRoot { get; private set; }
 
         /// <summary><c>ready</c> 가 알린 값들. <see cref="LocalServerState.Ready"/> 일 때만 의미가 있다.</summary>
         public int Port { get; private set; }
@@ -138,6 +139,7 @@ namespace Global.LocalHosting
 
             Token = CreateToken();
             BundleVersion = bundleVersion;
+            BundleRoot = bundleRoot;
             Port = 0;
             ServerVersion = null;
             SchemaVersion = 0;
@@ -249,6 +251,7 @@ namespace Global.LocalHosting
 
             Token = null;
             BundleVersion = null;
+            BundleRoot = null;
             Port = 0;
             if (State != LocalServerState.Failed) SetState(LocalServerState.Stopped);
         }

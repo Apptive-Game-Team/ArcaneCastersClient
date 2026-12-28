@@ -9,7 +9,7 @@ cancelled. Only patch updates can be skipped. Newer major/minor updates require
 Exit**, never login. Failed/invalid version checks also require retry or exit.
 There is no version-check Skip button. An exit veto keeps the login gate closed.
 
-The existing `release.yml` workflow now builds and packages all four desktop
+The existing `release.yml` workflow now builds and packages all three desktop
 platforms from the requested release tag. It uploads every ZIP before publishing
 update manifests. No credentials are embedded in the player. This PR does not
 create a release or run deployment.
@@ -19,9 +19,17 @@ create a release or run deployment.
 Prerequisites: Unity 2022.3.34f1 with the target build module, .NET 8 SDK, Python
 3.10+. Players do **not** need .NET installed: publish the helper self-contained.
 The target OS must still satisfy .NET 8's native runtime prerequisites.
-Supported runtime IDs: `win-x64`, `linux-x64`, `osx-x64`, `osx-arm64`.
-Build separate macOS architecture packages; do not use a universal game with a
-single-architecture helper.
+Supported runtime IDs: `win-x64`, `linux-x64`, `osx-arm64`.
+macOS requires Apple Silicon. Windows 11 on Arm uses the x64 player and helper
+under emulation, independently of the local server architecture.
+
+**One-time migration** — Clients through v1.10.0 check for 12 files including
+Intel Mac assets on every OS. The first complete stable release after v1.10.0
+publishes clearly labeled retirement notices under the three legacy Intel names.
+The status JSON contains no install URL. Intel clients cannot complete their
+version check. Windows, Linux and Apple Silicon users can update to this release
+and then to the latest. Older clients see only 20 releases. If the transition
+has left that window, install the latest full ZIP once in a fresh directory.
 
 From the `client` directory, for example on Windows:
 
@@ -60,10 +68,11 @@ printf %s osx-arm64 > build/helper-osx-arm64/updater-platform.txt
 For macOS use a build path ending in **ArcaneCasters.app**. Run `prepare` before
 signing the app and its embedded helper, then sign/notarize/staple as appropriate,
 then run `pack` without modifying the bundle afterwards. Preserve relative
-framework symlinks and executable modes; package macOS on macOS. Windows builds
-may also be signed after preparation. The release workflow runs free ad-hoc signing on a native macOS runner after
-preparation, then verifies the bundle before and after ZIP extraction. It does
-not provide Apple Developer ID signing or notarization. Windows remains unsigned.
+framework symlinks and executable modes. Ubuntu runs sign_macos.sh with a
+SHA-256 pinned rcodesign after preparation, then compares the extracted update
+to the signed bundle. This is ad-hoc signing without Developer ID or notarization.
+Use the Desktop updater macOS smoke test workflow with a published version tag
+for Apple's codesign checks and native updater tests. Windows remains unsigned.
 
 ## GitHub Releases
 
@@ -84,7 +93,7 @@ https://github.com/OWNER/REPO/releases/latest/download/desktop-update-win-x64.js
 ```
 
 The client selects the newest published stable release among the 20 most recent
-releases with all 12 expected assets fully uploaded, then checks its immutable
+releases with all nine expected assets fully uploaded, then checks its immutable
 platform manifest. Unfinished newer releases are ignored. The manifest version
 must match the selected release tag. Each manifest points to the immutable tagged
 ZIP URL, not the `latest` ZIP URL.
@@ -152,7 +161,7 @@ environments set `ARCANE_TEST_ROOT` to a writable workspace temporary directory.
 Set `ARCANE_UPDATER_EXECUTABLE` to a published helper to also run actual
 parent-process exit/commit/abort and restart integration tests.
 The restart fixture uses `/usr/bin/true` on macOS and `/bin/true` on Linux;
-do not assume the Linux path exists on macOS (both native Mac CI jobs caught this).
+do not assume the Linux path exists on macOS.
 Native release acceptance must additionally exercise a real `1.x.y -> 1.x.z`
 upgrade on each OS: Update, Later, cancel, lost network, read-only install,
 bad checksum, locked files, and actual application restart. Test the unsigned

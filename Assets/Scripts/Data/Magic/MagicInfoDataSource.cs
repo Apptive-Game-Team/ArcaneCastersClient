@@ -19,6 +19,14 @@ namespace Data.Magic
 
         public static IReadOnlyList<MagicInfoDto> GetCachedMagics() => Instance.magics;
 
+        protected override void Awake()
+        {
+            base.Awake();
+            // 구버전이 displayStats를 버리고 최신 버전만 저장했어도 캐시된 카드는 유지한다.
+            if (magics != null && magics.Count > 0 && !magics.Exists(m => m?.displayStats is Newtonsoft.Json.Linq.JObject))
+                Version = null;
+        }
+
         protected override void InitializeData()
         {
             magics = new List<MagicInfoDto>();

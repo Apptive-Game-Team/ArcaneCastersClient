@@ -13,7 +13,7 @@ separate names from it with `Data.Util.StringUtils`:
 | Field | Transform | Example | Used for |
 | --- | --- | --- | --- |
 | `localizationKey` | `ToCamelCase` | `evilEnt` | key in the `Magic` string table (display name) |
-| `textLocalizationKey` | `ToSnakeCase` | `evil_ent` | key in the `MagicBook` string table (description) |
+| `textLocalizationKey` | `magic.text` or `ToSnakeCase` | `evil_ent` | key in the `MagicBook` string table (description) |
 | `resourceName` | `ToPascalCase` | `EvilEnt` | prefab and sprite name under `Assets/Resources` |
 
 The two localization keys are the trap: the same unit is `evilEnt` in one table
@@ -26,8 +26,8 @@ Both keys are read in two places, so check both:
 - `Assets/Scripts/DeckScene/DeckInfoMagicPopup.cs` — deck popup name and description.
 
 Each key is looked up in exactly one table with no fallback chain, so a missing
-row shows the raw key on screen. Neither table fails the build; the only way to
-notice is to look at the screen or to check the tables.
+name can show the raw key and a missing detail row produces empty text.
+Check the tables and rendered text because missing rows do not fail the build.
 
 Not every magic needs a `MagicBook` row — the `Magic` table is larger than the
 `MagicBook` table on purpose.
@@ -61,7 +61,8 @@ A `MagicBook` row describes what the magic does in the game, read from the game
 server code: how a spell reaches its target (a shot hits the first enemy in its
 path, a drop falls on the point), what it can hit (ground, air, buildings, the
 base), whether a unit moves and what it attacks, and side effects such as
-friendly fire. Numbers stay out because balance changes them.
+friendly fire. Use parameter references for changing values in detailed descriptions.
+Keep the bot copy free of unresolved client references.
 
 The game server's jev bot reads the English row to choose cards
 (`bot/magic-descriptions.properties` in the game repository is a copy of it), so
@@ -164,3 +165,14 @@ pass should confirm the Localization Tables window shows the new row in both
 locales, that the magic book and deck popup render it, and that saving the
 tables produces no diff — a diff there means the hand-written YAML did not match
 what Unity emits.
+
+## MagicBook numeric references
+
+Use `$(self:damage)` or `$(vine:damage)` in detailed descriptions.
+Keep `summary.*` entries free of values and placeholders.
+
+## MagicBook stat layouts
+
+See [MagicBook display settings](../skills/make-magic/references/magic-book-stats.md)
+for default rows, per-magic overrides, reference syntax, calculations, units,
+worked examples and validation.

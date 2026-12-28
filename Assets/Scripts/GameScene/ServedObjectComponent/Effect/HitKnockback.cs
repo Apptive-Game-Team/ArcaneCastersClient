@@ -34,9 +34,11 @@ namespace GameScene.ServedObjectComponent.Effect
         private Vector3 _pushFrom;
         private Vector3 _pushTo;
         private float _startedAt;
+        private Vector3 _heldPosition;
+        private bool _holding;
 
         /// <summary>Starts a push of the sprite away from <paramref name="attackerWorldPosition"/>.</summary>
-        public static void Play(ServedObject target, Vector3 attackerWorldPosition)
+        public static void Play(ServedObject target, Vector3 attackerWorldPosition, bool meteor = false)
         {
             if (target == null)
             {
@@ -54,14 +56,14 @@ namespace GameScene.ServedObjectComponent.Effect
                 knockback = target.gameObject.AddComponent<HitKnockback>();
             }
 
-            knockback.Push(sprite, attackerWorldPosition);
+            knockback.Push(sprite, attackerWorldPosition, meteor);
         }
 
-        private void Push(Transform sprite, Vector3 attackerWorldPosition)
+        private void Push(Transform sprite, Vector3 attackerWorldPosition, bool meteor)
         {
             Vector3 away = transform.position - attackerWorldPosition;
             away.y = 0f;
-            if (away.sqrMagnitude < 0.0001f)
+            if (!meteor && away.sqrMagnitude < 0.0001f)
             {
                 return;
             }
@@ -69,7 +71,12 @@ namespace GameScene.ServedObjectComponent.Effect
             _sprite = sprite;
             _pushFrom = _worldOffset;
             _pushTo = Vector3.ClampMagnitude(_worldOffset + away.normalized * PushDistance, MaxDistance);
-            _startedAt = Time.time;
+            _holding = meteor;
+            if (meteor)
+            {
+                _heldPosition = sprite.position + _worldOffset;
+            }
+            _startedAt = Time.time + (meteor ? 0.05f : 0f);
             enabled = true;
         }
 
@@ -98,6 +105,13 @@ namespace GameScene.ServedObjectComponent.Effect
             _worldOffset = elapsed < PushSeconds
                 ? Vector3.Lerp(_pushFrom, _pushTo, 1f - Mathf.Pow(1f - elapsed / PushSeconds, 2f))
                 : Vector3.Lerp(_pushTo, Vector3.zero, Mathf.SmoothStep(0f, 1f, (elapsed - PushSeconds) / ReturnSeconds));
+
+            if (_holding)
+            {
+                float release = Mathf.SmoothStep(0f, 1f, elapsed / PushSeconds);
+                _worldOffset = Vector3.Lerp(_heldPosition - _sprite.position, _worldOffset, release);
+                _holding = elapsed < PushSeconds;
+            }
 
             Transform parent = _sprite.parent;
             _appliedLocal = parent != null ? parent.InverseTransformVector(_worldOffset) : _worldOffset;
