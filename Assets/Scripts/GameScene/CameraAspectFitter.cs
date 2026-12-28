@@ -50,6 +50,56 @@ namespace GameScene
             }
         }
 
+        private float nextImpactTime;
+        private Vector3 impactOffset;
+
+        public void PlayHeavyImpact()
+        {
+            if (!isActiveAndEnabled || Time.timeScale <= 0f || Time.unscaledTime < nextImpactTime)
+            {
+                return;
+            }
+
+            nextImpactTime = Time.unscaledTime + 0.45f;
+            StartCoroutine(ShakeOnImpact());
+        }
+
+        private System.Collections.IEnumerator ShakeOnImpact()
+        {
+            yield return null;
+            const float duration = 0.19f;
+            float start = Time.unscaledTime;
+            var endOfFrame = new WaitForEndOfFrame();
+            while (Time.unscaledTime - start < duration)
+            {
+                float t = (Time.unscaledTime - start) / duration;
+                float envelope = (1f - t) * (1f - t);
+                float phase = t * Mathf.PI * 5f;
+                impactOffset = envelope * (
+                    transform.up * (0.085f * Mathf.Cos(phase)) +
+                    transform.right * (0.025f * Mathf.Sin(phase * 1.4f)));
+                transform.position += impactOffset;
+                yield return endOfFrame;
+                ClearImpactOffset();
+                yield return null;
+            }
+        }
+
+        private void OnDisable()
+        {
+            StopAllCoroutines();
+            ClearImpactOffset();
+        }
+
+        private void ClearImpactOffset()
+        {
+            if (impactOffset.sqrMagnitude > 0f)
+            {
+                transform.position -= impactOffset;
+                impactOffset = Vector3.zero;
+            }
+        }
+
         private void Apply()
         {
             if (targetCamera == null || referenceAspect <= 0f)
