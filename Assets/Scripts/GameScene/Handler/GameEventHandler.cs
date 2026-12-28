@@ -130,7 +130,18 @@ namespace GameScene.Handler
                 HitKnockback.Play(target, actor.transform.position);
             }
 
-            if (actor != null && StormStagChargeImpactRules.ShouldPlay(actor.ActiveEffects))
+            bool chargedHit = actor != null && StormStagChargeImpactRules.ShouldPlay(actor.ActiveEffects);
+            if (world == null && actor != null &&
+                (chargedHit || actor.PrefabType == "MeteorDrop" || actor.PrefabType == "TidalWarhead"))
+            {
+                Camera camera = Camera.main;
+                if (camera != null && camera.TryGetComponent(out CameraAspectFitter fitter))
+                {
+                    fitter.PlayHeavyImpact();
+                }
+            }
+
+            if (chargedHit)
             {
                 DamagedObjectEffect.SetSelfDestroyEffect(
                     StormStagChargeImpactRules.EffectResourceName,
