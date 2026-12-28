@@ -1,3 +1,4 @@
+using GameScene.Object;
 using UnityEngine;
 
 namespace GameScene.ServedObjectComponent
@@ -27,6 +28,10 @@ namespace GameScene.ServedObjectComponent
             {
                 shadowRenderer = shadowTransform.GetComponent<SpriteRenderer>();
             }
+
+            // 마법 미리보기의 바닥은 전투 장면과 다른 높이에 있다.
+            var world = PresentationWorld.For(this);
+            if (world != null) groundY += world.transform.position.y;
 
             CacheBaseValues();
         }
