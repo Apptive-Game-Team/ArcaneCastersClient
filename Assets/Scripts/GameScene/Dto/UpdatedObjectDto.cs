@@ -8,6 +8,7 @@ namespace GameScene.Dto
     {
         public int id;
         public int? carrierId;
+        public int? facingX;
         public Vector3 position;
         public string master;
         public string status;
@@ -20,6 +21,7 @@ namespace GameScene.Dto
         {
             id = snapshotObjectDto.id;
             carrierId = snapshotObjectDto.carrierId;
+            facingX = snapshotObjectDto.facingX;
             position = new Vector3(snapshotObjectDto.x, snapshotObjectDto.y, snapshotObjectDto.z);
             status = snapshotObjectDto.status;
             effects = snapshotObjectDto.effects;
