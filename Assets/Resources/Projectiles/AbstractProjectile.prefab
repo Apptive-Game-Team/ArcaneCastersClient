@@ -57,6 +57,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2629006942901466498}
   - component: {fileID: 5982256350504164619}
+  - component: {fileID: 7328246588023521964}
   m_Layer: 0
   m_Name: actualObject
   m_TagString: Untagged
@@ -131,6 +132,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &7328246588023521964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3538530097640421217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcf15bf1c0374da0a5805dfcc3d1d3c2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  shadowTransform: {fileID: 9059872726774364298}
+  shadowRenderer: {fileID: 0}
+  groundY: 0.01
+  maxHeight: 2
+  scaleGrowthPerHeight: 0
+  minAlphaMultiplier: 0.25
 --- !u!1001 &2375378381473883038
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -145,7 +164,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6722792543790439188, guid: b7f1118b542ce47b38d2b04e275f1c18, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.3
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6722792543790439188, guid: b7f1118b542ce47b38d2b04e275f1c18, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.42
+      objectReference: {fileID: 0}
+    - target: {fileID: 7760543578565574637, guid: b7f1118b542ce47b38d2b04e275f1c18, type: 3}
+      propertyPath: m_Color.a
+      value: 0.36
       objectReference: {fileID: 0}
     - target: {fileID: 6722792543790439188, guid: b7f1118b542ce47b38d2b04e275f1c18, type: 3}
       propertyPath: m_LocalPosition.x
@@ -153,7 +180,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6722792543790439188, guid: b7f1118b542ce47b38d2b04e275f1c18, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.02
+      value: 0.02
       objectReference: {fileID: 0}
     - target: {fileID: 6722792543790439188, guid: b7f1118b542ce47b38d2b04e275f1c18, type: 3}
       propertyPath: m_LocalPosition.z

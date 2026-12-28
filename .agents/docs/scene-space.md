@@ -284,3 +284,11 @@ ground lanes use only its x and z.
 작은 돌무더기의 `radius`는 `rock_explode.radius`, 중간 돌무더기는
 `rock_explode.medium_blast_radius`를 참조한다. 이전 클라이언트는 새 레이어를 건너뛰고
 기존 조준 원을 그린다.
+
+### 투사체 그림자와 미리보기 바닥
+
+`AbstractProjectile`에서 발사 높이는 루트에, `FireworkShell`의 포물선 높이는
+`actualObject`에 적용된다. 두 높이를 모두 반영하려면 `actualObject`의
+`ShadowVisualizer`가 형제인 `Shadow`의 Transform을 참조해야 한다.
+자식 이름 검색으로는 형제를 찾을 수 없다. `MagicPreview`는 무대를 Y=10000으로
+옮기므로 그림자의 바닥 높이에도 `PresentationWorld`의 Y를 더한다.

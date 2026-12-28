@@ -5706,6 +5706,35 @@ namespace WordOnline.Tests
             UnityEngine.Object.Destroy(invalid);
         }
 
+        [UnityTest]
+        public IEnumerator ProjectileShadowsStayOnThePreviewFloorDuringFlight()
+        {
+            root = new GameObject("Projectile shadow stage");
+            root.transform.position = new Vector3(10000, 10000, 10000);
+            root.AddComponent(Runtime("GameScene.Object.PresentationWorld"));
+            foreach (string name in new[] { "RockMageShot", "RockShot", "WaterShot", "NatureShot",
+                         "FireShot", "BubbleShot", "ElectricShot", "FireworkShell", "BrickGolemSweep" })
+            {
+                var shot = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Projectiles/" + name), root.transform);
+                shot.transform.localPosition = Vector3.zero;
+                var body = shot.transform.Find("actualObject");
+                var shadow = shot.transform.Find("Shadow").GetComponent<SpriteRenderer>();
+                yield return null;
+                float lowAlpha = shadow.color.a;
+
+                // 폭죽 포탄은 루트가 수평으로 이동하고 본체만 위로 솟는다.
+                shot.transform.localPosition = new Vector3(2, .5f, 3);
+                body.localPosition += Vector3.up;
+                body.rotation = Quaternion.Euler(45, 0, 65);
+                yield return null;
+
+                var expected = root.transform.position + new Vector3(2, .01f, 3);
+                Assert.That(Vector3.Distance(shadow.transform.position, expected), Is.LessThan(.002f), name);
+                Assert.That(shadow.transform.up.z, Is.GreaterThan(.99f), name);
+                Assert.That(shadow.color.a, Is.InRange(.01f, lowAlpha - .01f), name);
+            }
+        }
+
         [UnityTearDown]
         public IEnumerator Cleanup()
         {
